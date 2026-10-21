@@ -1,0 +1,1326 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bio-Safari</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: één smalle kolom (max 720px), kaarten gestapeld als een route over de savanne. Grote knoppen, duim-vriendelijk. */
+:root{
+  --bg:#e3f4ff; --bg2:#cdeafc; --card:#ffffff; --ink:#0c3b63; --muted:#476a89; --line:#c2e1f5;
+  --accent:#ffa400; --accent-ink:#3a2500; --primary:#45c038; --primary-ink:#ffffff; --sky:#1f9be8; --sky-d:#1479bd;
+  --good:#1f9d3a; --good-bg:#d9f7de; --bad:#d6334f; --bad-bg:#ffe1e6; --coin:#ffb703;
+  --sun:#ffd23f; --panel:#fffaf0; --panel-ink:#2b2118;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:22px; --sky-top:#3db4ff; --sky-mid:#9bdcff;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a2440; --bg2:#0f3257; --card:#133a60; --ink:#e7f3ff; --muted:#9cc2e6; --line:#27527f;
+  --accent:#ffb21f; --primary:#52cf45; --sky:#4cb3f5; --sky-d:#2a8fd0; --good:#5be37a; --good-bg:#10381f; --bad:#ff7a90; --bad-bg:#40202b;
+  --sky-top:#0d4f8f; --sky-mid:#0b3a68; --panel:#fffaf0; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0a2440; --bg2:#0f3257; --card:#133a60; --ink:#e7f3ff; --muted:#9cc2e6; --line:#27527f;
+  --accent:#ffb21f; --primary:#52cf45; --sky:#4cb3f5; --sky-d:#2a8fd0; --good:#5be37a; --good-bg:#10381f; --bad:#ff7a90; --bad-bg:#40202b;
+  --sky-top:#0d4f8f; --sky-mid:#0b3a68; --panel:#fffaf0; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,var(--sky-top) 0,var(--sky-mid) 170px,var(--bg) 460px) no-repeat,var(--bg);background-color:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h3{font-size:1.2rem;margin:1.1rem 0 .4rem}
+p{margin:.4rem 0}
+.app{max-width:720px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:14px 60px}
+.btn{font-family:var(--display);font-weight:800;font-size:1.12rem;border:0;border-radius:18px;padding:12px 20px;background:var(--primary);color:var(--primary-ink);text-shadow:0 1px 0 rgba(0,0,0,.18);
+  box-shadow:0 6px 0 color-mix(in srgb,var(--primary) 60%,#000);transition:transform .08s,box-shadow .08s;min-height:52px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--primary) 60%,#000)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn.alt:active{box-shadow:0 2px 0 var(--line)}
+.btn.good{background:var(--primary)}
+.btn.orange{background:var(--accent);color:var(--accent-ink);text-shadow:none;box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn.small{font-size:.95rem;padding:8px 14px;min-height:42px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 0;min-width:0}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;font-size:.95rem}
+.icon{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:1.2rem}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.logo{font-family:var(--display);font-weight:800;font-size:1.5rem;display:flex;gap:8px;align-items:center}
+.logo small{font-size:.8rem;font-weight:700;color:var(--muted);display:block;line-height:1}
+.hero{background:linear-gradient(135deg,#ffb347 0,#ff7a1a 55%,#e8590c 100%);color:#fff;border-radius:var(--r);padding:18px;position:relative;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.hero h1{font-size:1.7rem}
+.hero p{margin:.3rem 0 0;font-weight:700;opacity:.97}
+.hero .deco{position:absolute;right:8px;bottom:-6px;font-size:3.4rem;letter-spacing:-6px;opacity:.95;pointer-events:none}
+.hero input{font:inherit;font-weight:800;border-radius:12px;border:0;padding:10px 12px;width:min(260px,100%);margin-top:8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px}
+.notice{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:8px 12px;font-weight:700;font-size:.9rem;margin-top:10px}
+.sect{margin:22px 0 10px;font-size:1.25rem}
+.daily{display:flex;gap:14px;align-items:center;margin-top:14px}
+.daily .em{font-size:2.4rem}
+.resume{margin-top:14px;border-color:var(--sky)}
+
+/* level route */
+.route{display:flex;flex-direction:column;gap:14px;position:relative;margin-top:6px}
+.route::before{content:"";position:absolute;left:34px;top:30px;bottom:30px;border-left:4px dotted var(--line)}
+.lv{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:color-mix(in srgb,var(--lv) 10%,var(--card));
+  border:2px solid color-mix(in srgb,var(--lv) 35%,var(--line));border-radius:var(--r);padding:12px 14px;position:relative;box-shadow:0 5px 0 color-mix(in srgb,var(--lv) 25%,var(--line))}
+.lv:active{transform:translateY(2px);box-shadow:0 3px 0 color-mix(in srgb,var(--lv) 25%,var(--line))}
+.lv[disabled]{filter:grayscale(.85);opacity:.65;cursor:not-allowed}
+.lv .ico{flex:none;width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--lv) 28%,var(--card));border:3px solid var(--lv);display:grid;place-items:center;font-size:1.9rem;position:relative}
+.lv .num{position:absolute;left:-6px;top:-6px;background:var(--lv);color:#fff;border-radius:999px;font:800 .8rem var(--display);min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px}
+.lv h3{margin:0;font-size:1.15rem}
+.lv .sub{color:var(--muted);font-size:.92rem;line-height:1.25}
+.lv .code{font-size:.78rem;font-weight:800;color:var(--lv);letter-spacing:.04em;text-transform:uppercase}
+.stars{letter-spacing:2px;font-size:1.1rem;white-space:nowrap}
+.stars i{font-style:normal;opacity:.25;filter:grayscale(1)}
+.stars i.on{opacity:1;filter:none}
+.lv .meta{margin-left:auto;text-align:right;flex:none}
+.pct{font:800 .9rem var(--display);color:var(--muted)}
+.collection{display:flex;flex-wrap:wrap;gap:8px}
+.collection span{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.8rem;background:var(--card);border:2px solid var(--line)}
+.collection span.off{filter:grayscale(1) brightness(1.4);opacity:.35}
+
+/* level page */
+.back{margin-bottom:8px}
+.lvhead{display:flex;gap:14px;align-items:center;background:color-mix(in srgb,var(--lv) 16%,var(--card));border:2px solid var(--lv);border-radius:var(--r);padding:14px}
+.lvhead .ico{font-size:3.2rem;line-height:1}
+.actions{display:grid;gap:12px;margin-top:14px}
+.big{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:var(--r);background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.big:active{transform:translateY(2px);box-shadow:0 3px 0 var(--line)}
+.big .em{font-size:2rem}
+.big b{font-family:var(--display);font-size:1.15rem;display:block}
+.big span.d{color:var(--muted);font-size:.92rem;display:block;line-height:1.3}
+.big.main{background:var(--lv);border-color:var(--lv);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--lv) 55%,#000)}
+.big.main span.d{color:#fff;opacity:.92}
+.mastery{display:grid;gap:10px;margin-top:8px}
+.m-row .lab{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.95rem}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .4s}
+.bar.lvbar i{background:var(--lv)}
+
+/* study sheet */
+.learn{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:6px 18px 18px}
+.learn ul,.learn ol{padding-left:1.2rem;margin:.3rem 0}
+.learn li{margin:.25rem 0}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.grp{background:color-mix(in srgb,var(--lv) 12%,var(--card));border:2px solid color-mix(in srgb,var(--lv) 40%,var(--line));border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.grp b{font-family:var(--display);color:var(--ink)}
+.grp span{font-size:.95rem}
+.tip,.fun{border-radius:16px;padding:10px 14px;margin:12px 0;font-size:.98rem}
+.tip{background:#fff3c4;color:#4a3a00;border:2px dashed #e2b100}
+.fun{background:#d9f4ff;color:#07374a;border:2px solid #7fd0ee}
+.chain{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.chain span{background:color-mix(in srgb,var(--lv) 12%,var(--card));border:2px solid color-mix(in srgb,var(--lv) 40%,var(--line));border-radius:14px;padding:6px 10px;text-align:center;font-size:1.8rem;line-height:1.1}
+.chain span i{display:block;font:700 .78rem var(--body);font-style:normal;color:var(--muted)}
+.chain b{color:var(--muted)}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.stages div{background:color-mix(in srgb,var(--lv) 10%,var(--card));border:2px solid color-mix(in srgb,var(--lv) 35%,var(--line));border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;line-height:1.25}
+.stages i{font-style:normal;font-size:1.7rem}
+.stages b{font-family:var(--display)}
+.stages span{font-weight:800;color:var(--lv)}
+.stages em{font-style:normal;font-size:.85rem;color:var(--muted)}
+.stelsels{display:grid;gap:8px;margin:8px 0}
+.stelsels div{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;background:color-mix(in srgb,var(--lv) 10%,var(--card));border:2px solid color-mix(in srgb,var(--lv) 35%,var(--line));border-radius:14px;padding:8px 10px}
+.stelsels i{grid-row:span 2;font-style:normal;font-size:1.8rem;text-align:center}
+.stelsels b{font-family:var(--display)}
+.stelsels span{font-size:.9rem;color:var(--muted);line-height:1.25}
+.cellmap div{background:color-mix(in srgb,var(--lv) 10%,var(--card));border-left:6px solid var(--lv);border-radius:10px;padding:8px 12px;margin:8px 0}
+
+/* flashcards */
+.flash{perspective:900px;margin:14px 0}
+.flip{width:100%;min-height:220px;border-radius:var(--r);border:3px solid var(--lv);background:var(--card);padding:22px;display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.3;box-shadow:0 6px 0 color-mix(in srgb,var(--lv) 35%,var(--line))}
+.flip.back{background:color-mix(in srgb,var(--lv) 16%,var(--card));font-family:var(--body);font-weight:800;font-size:1.25rem}
+.flip small{display:block;font:700 .8rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+
+/* quiz */
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qtop .bar{flex:1;height:16px}
+.mascot{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.mascot .m{font-size:2.6rem;line-height:1;animation:bob 2.4s ease-in-out infinite}
+.mascot.cheer .m{animation:hop .5s}
+.mascot.oops .m{animation:shake .5s}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 12px;font-weight:800;position:relative;font-size:.98rem}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 6px 0 var(--line)}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:color-mix(in srgb,var(--lv,#888) 18%,var(--card));color:var(--ink);border-radius:8px;padding:2px 8px}
+.tag.again{background:var(--sun);color:#3b2d00}
+.pic{font-size:3.2rem;text-align:center;line-height:1.1;margin:4px 0 8px;word-break:break-word}
+.illu{background:var(--panel);color:var(--panel-ink);border-radius:16px;padding:6px;margin:4px 0 10px;border:2px solid #f0dfc4}
+.illu svg{display:block;width:100%;height:auto;max-height:340px}
+.qtext{font-size:1.35rem;margin:6px 0 10px}
+.qtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.answers{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line);font-weight:700;min-height:56px}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--bg2);display:grid;place-items:center;font:800 .95rem var(--display)}
+.opt.ok{background:var(--good-bg);border-color:var(--good);box-shadow:0 4px 0 var(--good)}
+.opt.no{background:var(--bad-bg);border-color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+.opt.dim{opacity:.55}
+.opt[disabled]{pointer-events:none}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfrow .opt{justify-content:center;font-family:var(--display);font-size:1.2rem;min-height:72px}
+.slots{display:grid;gap:8px;margin-bottom:10px}
+.slot{display:flex;gap:10px;align-items:center;min-height:48px;border:2px dashed var(--line);border-radius:14px;padding:6px 10px;background:color-mix(in srgb,var(--bg2) 50%,var(--card));font-weight:700}
+.slot .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font:800 .85rem var(--display)}
+.slot.fill{border-style:solid;border-color:var(--sky);background:var(--card);cursor:pointer;text-align:left}
+.slot.ok{border-color:var(--good);background:var(--good-bg)}
+.slot.no{border-color:var(--bad);background:var(--bad-bg)}
+.pool{display:flex;gap:8px;flex-wrap:wrap}
+.chipb{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px;font-weight:800;box-shadow:0 3px 0 var(--line);min-height:44px}
+.chipb:active{transform:translateY(2px)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.mbtn{display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 10px;font-weight:700;min-height:52px;line-height:1.25;font-size:.98rem}
+.mbtn .dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.mbtn.sel{border-color:var(--sky);box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 35%,transparent)}
+.mbtn.ok{background:var(--good-bg);border-color:var(--good)}
+.mbtn.no{background:var(--bad-bg);border-color:var(--bad)}
+.c0 .dot{background:#ff7a1a;border-color:#ff7a1a}.c1 .dot{background:#0ea5b7;border-color:#0ea5b7}.c2 .dot{background:#e0457b;border-color:#e0457b}
+.c3 .dot{background:#7c4dff;border-color:#7c4dff}.c4 .dot{background:#16a34a;border-color:#16a34a}.c5 .dot{background:#d9a400;border-color:#d9a400}
+.srow{border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.srow .lab{font-weight:800;margin-bottom:6px}
+.srow .bk{display:flex;gap:6px;flex-wrap:wrap}
+.bkb{flex:1 1 auto;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:700;font-size:.9rem;min-height:40px}
+.bkb.pick{background:var(--sky);border-color:var(--sky);color:#fff}
+.srow.ok{border-color:var(--good);background:var(--good-bg)}.srow.no{border-color:var(--bad);background:var(--bad-bg)}
+.hear{margin-top:10px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.fb{margin-top:14px;border-radius:var(--r);padding:14px 16px;border:2px solid}
+.fb.ok{background:var(--good-bg);border-color:var(--good)}
+.fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb h3{margin:0 0 4px;font-size:1.3rem}
+.fb.ok h3{color:var(--good)}.fb.bad h3{color:var(--bad)}
+.fb .corr{font-weight:800;margin:6px 0}
+.fb .row{margin-top:12px}
+
+/* result */
+.res{text-align:center}
+.res .big-em{font-size:4.2rem;line-height:1}
+.res h1{font-size:2rem;margin:6px 0}
+.score{font:800 3rem var(--display)}
+.ldlist{display:grid;gap:8px;text-align:left;margin:12px 0}
+.ld{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;font-size:.95rem}
+.ld.low{border-color:var(--bad)}
+details.miss{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;text-align:left;margin:8px 0}
+details.miss summary{font-weight:800;cursor:pointer}
+details.miss .ans{margin-top:8px;font-weight:800;color:var(--good)}
+.btns{display:grid;gap:10px;margin-top:16px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,20,25,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .box{background:var(--card);border-radius:var(--r);padding:18px;max-width:420px;width:100%;border:2px solid var(--line)}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800}
+.tog{width:58px;height:32px;border-radius:99px;border:2px solid var(--line);background:var(--bg2);position:relative}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:left .15s}
+.tog.on{background:var(--good);border-color:var(--good)}.tog.on::after{left:29px;background:#fff}
+
+#rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#rain span{position:absolute;top:-60px;font-size:2rem;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes hop{30%{transform:translateY(-16px) scale(1.15)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{50%{opacity:.35}}
+.pulse{animation:pulse 1s ease-in-out infinite}
+
+/* Squla-achtige huisstijl: lucht, munten, wereldkaart */
+.top{margin:0 0 12px}
+.logo{white-space:nowrap;font-size:1.3rem}.logo>div{min-width:0}
+.logo,.top .logo small{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.top .logo small{opacity:.9}
+.chip.coin{background:#fff3c4;color:#5a3d00;border-color:#ffd34d}
+.chip.fire{background:#ffe6d6;color:#7a2a00;border-color:#ffb27a}
+:root[data-theme="dark"] .chip.coin,:root:not([data-theme="light"]) .chip.coin{}
+.hero{background:linear-gradient(160deg,#33b0ff 0,#1b86d8 100%);color:#fff;border-radius:26px;padding:18px 18px 16px;box-shadow:0 7px 0 #0f5f9f;position:relative;overflow:hidden;display:flex;gap:12px;align-items:center}
+.hero::before{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::after{content:"";position:absolute;left:30%;bottom:-48px;width:190px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .mas{font-size:4.2rem;line-height:1;animation:bob 2.4s ease-in-out infinite;flex:none;position:relative;z-index:1}
+.hero .txt{position:relative;z-index:1;min-width:0}
+.hero h1{font-size:1.55rem}
+.hero .deco{display:none}
+.hero input{font:inherit;font-weight:800;border-radius:14px;border:0;padding:10px 12px;width:min(230px,100%);margin-top:8px;color:#0c3b63}
+.card{border-radius:var(--r);box-shadow:0 5px 0 var(--line)}
+.daily{background:linear-gradient(180deg,#fff,#f3fbff);}
+.world{display:flex;flex-direction:column;position:relative;margin-top:6px}
+.node{display:flex;align-items:center;gap:12px;margin-left:var(--sh,0);text-align:left;background:none;border:0;padding:0;width:calc(100% - var(--sh,0px));color:inherit}
+.node .bub{flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:2.5rem;position:relative;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--lv) 35%,#fff) 0,var(--lv) 70%);border:5px solid #fff;box-shadow:0 7px 0 color-mix(in srgb,var(--lv) 60%,#000),0 0 0 3px var(--lv)}
+.node:active .bub{transform:translateY(4px);box-shadow:0 3px 0 color-mix(in srgb,var(--lv) 60%,#000),0 0 0 3px var(--lv)}
+.node .num{position:absolute;left:-8px;top:-8px;background:#fff;color:var(--lv);border-radius:999px;font:800 .95rem var(--display);min-width:28px;height:28px;display:grid;place-items:center;padding:0 6px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.node .lab{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;min-width:0;box-shadow:0 4px 0 var(--line);flex:1}
+.node .lab b{font-family:var(--display);font-size:1.08rem;display:block;line-height:1.2}
+.node .lab small{display:block;color:var(--muted);font-size:.85rem;line-height:1.25}
+.node .lab .stars{font-size:1rem}
+.node.cur .bub{animation:ring 1.6s ease-in-out infinite}
+.node .flag{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:800 .72rem var(--display);padding:1px 8px;border-radius:99px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.node[disabled]{cursor:not-allowed}
+.node[disabled] .bub{background:radial-gradient(circle at 35% 30%,#e9eef2,#b8c4cc);box-shadow:0 7px 0 #8f9ca5,0 0 0 3px #b8c4cc;filter:none;font-size:2rem}
+.node[disabled] .lab{opacity:.7}
+.dots{height:24px;margin-left:calc(var(--sh,0px) + 40px);border-left:6px dotted var(--line)}
+.node.boss .bub{width:96px;height:96px;font-size:2.9rem}
+.coinpop{position:absolute;right:16px;top:-14px;background:var(--coin);color:#4a3100;font:800 1.1rem var(--display);padding:2px 12px;border-radius:99px;box-shadow:0 3px 0 #b97e00;animation:pop 1.1s ease-out forwards;z-index:5}
+.qcard{position:relative}
+.saybox{display:grid;gap:10px}
+.sayhint{color:var(--muted);font-weight:700;font-size:.92rem}
+.sayans{background:var(--good-bg);border:2px solid var(--good);border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:10px}
+@keyframes ring{50%{box-shadow:0 7px 0 color-mix(in srgb,var(--lv) 60%,#000),0 0 0 9px color-mix(in srgb,var(--lv) 35%,transparent)}}
+@keyframes pop{0%{transform:translateY(8px) scale(.6);opacity:0}25%{transform:translateY(-6px) scale(1.1);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+select{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--line);padding:8px;background:var(--card);color:var(--ink);max-width:100%}
+.opt{border-radius:18px;border-width:3px;box-shadow:0 5px 0 var(--line);font-size:1.02rem}
+.opt .k{background:var(--sky);color:#fff}
+.qcard{border-radius:26px}
+@media (max-width:480px){
+  .match{grid-template-columns:1fr 1fr;gap:6px 8px}
+  .qtext{font-size:1.2rem}
+  .hero h1{font-size:1.45rem}
+  .hero .deco{display:none}
+  .lv .meta .pct{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}}
+</style>
+</head><body><div class="app"><div id="app"></div></div><div id="modal"></div><div id="rain" aria-hidden="true"></div><script>
+/* ===== Vragenbank Bio-Safari (periode 1, thema 1 en 2) ===== */
+const mc=(ld,q,ok,bad,e,x={})=>({t:'mc',ld,q,o:[ok,...bad],e,...x});
+const tf=(ld,q,a,e,x={})=>({t:'tf',ld,q,a,e,...x});
+const ord=(ld,q,items,e,x={})=>({t:'order',ld,q,items,e,...x});
+const mat=(ld,q,pairs,e,x={})=>({t:'match',ld,q,pairs,e,...x});
+const sor=(ld,q,buckets,items,e,x={})=>({t:'sort',ld,q,buckets,items,e,...x});
+
+const LD={
+ '1.1.1':'Wat is een organisme?',
+ '1.1.2':'De zeven levenskenmerken',
+ '1.1.3':'Levend, dood of levenloos',
+ '1.2':'Groei en ontwikkeling',
+ '1.3a':'Typen ontwikkeling bij de mens',
+ '1.3b':'De levensfasen van de mens',
+ 'gr':'Grafieken en tabellen lezen',
+ '2.1a':'Organen in de romp (torso)',
+ '2.1b':'Orgaanstelsels van mensen en dieren',
+ '2.6':'Weefsels van mensen en planten',
+ 'mic':'Werken met de microscoop',
+ '2.3a':'Een organisme bestaat uit cellen',
+ '2.3b':'De delen van een dierlijke cel',
+ '2.5':'Hoe een cel zich deelt'
+};
+
+const LEVELS=[];
+
+/* ---------- LEVEL 1 ---------- */
+LEVELS.push({
+ id:'l1',num:1,code:'1.1',title:'Levenskenmerken',sub:'Wat is een organisme?',animal:'🐕',aname:'Bobby de hond',color:'#ff7a1a',
+ learn:`<h3>Wat is een organisme?</h3>
+<p>Een <b>organisme</b> is een <b>levend wezen</b>: een hond, een boom, een paddenstoel, een bacterie… en jijzelf. Je herkent een organisme aan de <b>levenskenmerken</b>.</p>
+<h3>De 7 levenskenmerken</h3>
+<div class="groups">
+ <div class="grp"><b>Stoffen opnemen en afgeven</b><span>🫁 ademhalen</span><span>🍎 voeden</span><span>💧 uitscheiden</span></div>
+ <div class="grp"><b>Reageren op de omgeving</b><span>👀 waarnemen</span><span>🏃 bewegen</span></div>
+ <div class="grp"><b>Voortbestaan</b><span>🥚 voortplanten</span><span>📏 groeien</span></div>
+</div>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> onthoud <b>3 – 2 – 2</b>. Drie kenmerken gaan over stoffen, twee over reageren en twee over voortbestaan.</div>
+<h3>Levend, dood of levenloos?</h3>
+<ul><li><b>Levend</b>: het wezen heeft levenskenmerken.</li>
+<li><b>Dood</b>: het heeft wél geleefd, maar heeft geen levenskenmerken meer (een afgevallen blad, brandhout).</li>
+<li><b>Levenloos</b>: het heeft nooit geleefd (steen, water, ijzer).</li></ul>
+<div class="fun">🐋 <b>Wist je dat?</b> De blauwe vinvis is het grootste dier ooit. Hij kan zo zwaar worden als ongeveer 25 olifanten, en toch heeft hij precies dezelfde 7 levenskenmerken als een muis.</div>`,
+ cards:[
+  ['Wat is een organisme?','Een levend wezen. Het heeft levenskenmerken.'],
+  ['Noem de 3 levenskenmerken bij stoffen opnemen en afgeven','Ademhalen, voeden en uitscheiden.'],
+  ['Noem de 2 levenskenmerken bij reageren op de omgeving','Waarnemen en bewegen.'],
+  ['Noem de 2 levenskenmerken bij voortbestaan','Voortplanten en groeien.'],
+  ['Wanneer is iets levend?','Als het levenskenmerken vertoont.'],
+  ['Wanneer is iets dood?','Het heeft geleefd, maar vertoont geen levenskenmerken meer.'],
+  ['Wanneer is iets levenloos?','Het heeft nooit geleefd (bijvoorbeeld water of ijzer).'],
+  ['Welke zintuigen horen bij waarnemen?','Zien, horen, voelen, ruiken en proeven.']
+ ],
+ qs:[
+  mc('1.1.1','Wat is een organisme?','Een levend wezen',['Een soort machine','Een dood dier','Alleen een plant'],'Een organisme is een levend wezen: dier, plant, schimmel, bacterie of mens.',{pic:'🐕🌳🍄'}),
+  mc('1.1.1','Waaraan herken je dat iets een organisme is?','Het heeft levenskenmerken',['Het is groot','Het heeft een vacht','Het kan praten'],'Een organisme heeft levenskenmerken. Een vis kan niet praten en is toch een organisme.',{pic:'🐟'}),
+  mc('1.1.1','Welke van deze dingen is GEEN organisme?','🪨 Een steen',['🍄 Een paddenstoel','🐠 Een goudvis','🌳 Een eikenboom'],'Een steen heeft nooit geleefd en heeft geen levenskenmerken, dus het is levenloos.'),
+  tf('1.1.1','Alleen dieren zijn organismen.',false,'Ook planten, schimmels en bacteriën zijn organismen. Zij hebben ook levenskenmerken.',{pic:'🌻'}),
+  tf('1.1.1','Planten hebben ook levenskenmerken.',true,'Planten groeien, planten zich voort (zaden!) en scheiden zuurstof uit. Dus ja, ze hebben levenskenmerken.',{pic:'🌱'}),
+  tf('1.1.1','Een auto kan rijden. Daarom is een auto een organisme.',false,'Bewegen is maar één van de zeven levenskenmerken. Een auto eet niet, groeit niet en plant zich niet voort.',{pic:'🚗'}),
+  mc('1.1.2','Hoeveel levenskenmerken zijn er?','7',['5','6','9'],'Er zijn zeven levenskenmerken: ademhalen, voeden, uitscheiden, waarnemen, bewegen, voortplanten en groeien.',{pic:'7️⃣'}),
+  sor('1.1.2','Zet elk levenskenmerk in de goede groep.',['Stoffen opnemen en afgeven','Reageren op de omgeving','Voortbestaan'],[['🫁 ademhalen',0],['🍎 voeden',0],['💧 uitscheiden',0],['👀 waarnemen',1],['🏃 bewegen',1],['🥚 voortplanten',2],['📏 groeien',2]],'Onthoud 3 – 2 – 2: stoffen (3), reageren (2), voortbestaan (2).',{pic:'🐕'}),
+  mat('1.1.2','🐕 Koppel wat de dieren doen aan het levenskenmerk.',[['🐇 Het konijn ziet een vos','waarnemen'],['🐄 De koe eet gras','voeden'],['🐶 De hond plast tegen een boom','uitscheiden'],['🐟 De goudvis krijgt jongen','voortplanten']],'Zien is waarnemen, eten is voeden, plassen is uitscheiden, jongen krijgen is voortplanten.'),
+  mc('1.1.2','🐇 Het konijn ziet een vos en rent zijn hol in. Welk levenskenmerk is “rennen”?','bewegen',['waarnemen','voeden','groeien'],'Het konijn ziet de vos (waarnemen) en rent weg (bewegen). Beide horen bij reageren op de omgeving.'),
+  mc('1.1.2','🐶 Een puppy wordt steeds groter en zwaarder. Welk levenskenmerk is dat?','groeien',['ademhalen','voortplanten','uitscheiden'],'Groter en zwaarder worden is groeien.'),
+  mc('1.1.2','🐬 Een dolfijn komt boven water om lucht te halen. Welk levenskenmerk is dat?','ademhalen',['voeden','bewegen','groeien'],'Een dolfijn is een zoogdier met longen. Hij moet boven water om adem te halen.'),
+  mc('1.1.2','Bij welk levenskenmerk hoort “zuurstof maken en afgeven” bij een plant?','uitscheiden',['voeden','waarnemen','bewegen'],'Bij uitscheiden geef je stoffen af aan je omgeving. De plant geeft zuurstof af.',{pic:'🌿'}),
+  mc('1.1.2','Walnoten zijn zaden waaruit nieuwe bomen groeien. Welk levenskenmerk zie je?','voortplanten',['groeien','voeden','uitscheiden'],'Uit de zaden ontstaan nieuwe walnootbomen: de boom plant zich voort.',{pic:'🌰'}),
+  mc('1.1.2','Met je ogen, oren, neus, tong en huid merk je dingen op. Welk levenskenmerk is dat?','waarnemen',['bewegen','voeden','uitscheiden'],'Waarnemen kan door zien, horen, ruiken, proeven en voelen.',{pic:'👂👃👀'}),
+  sor('1.1.3','Is het levend, dood of levenloos?',['Levend','Dood','Levenloos'],[['🐇 konijn',0],['🪨 steen',2],['🍂 afgevallen blad',1],['💧 water',2],['🍄 paddenstoel',0]],'Levend: heeft levenskenmerken. Dood: heeft geleefd, nu niet meer. Levenloos: nooit geleefd.'),
+  sor('1.1.3','Levend, dood of levenloos? Kies goed!',['Levend','Dood','Levenloos'],[['🪵 brandhout',1],['🔩 ijzer',2],['🦈 haai in de zee',0],['🪰 dode vlieg',1],['🏖️ zand',2]],'Brandhout komt van een boom die geleefd heeft, dus dood. IJzer en zand zijn levenloos.'),
+  mc('1.1.3','Een rotsblok is…','levenloos',['levend','dood','een organisme'],'Een rotsblok heeft nooit geleefd. Het is levenloos.',{pic:'🪨'}),
+  mc('1.1.3','Wat is het verschil tussen dood en levenloos?','Dood heeft ooit geleefd, levenloos nooit',['Dood is groot, levenloos is klein','Dood kan bewegen, levenloos niet','Er is geen verschil'],'Een dode vlieg heeft geleefd. Een steen nooit.',{pic:'🪰🪨'}),
+  mc('1.1.3','Waarom is een personage in een computergame geen organisme?','Het heeft geen eigen levenskenmerken, een mens of programma bestuurt het',['Het is te klein','Het beweegt niet','Het heeft geen kleur'],'Een gamefiguur beweegt wel, maar niet zelfstandig. Het eet, groeit en plant zich niet voort.',{pic:'🎮'})
+ ]
+});
+
+/* ---------- LEVEL 2 ---------- */
+LEVELS.push({
+ id:'l2',num:2,code:'1.2',title:'Groei en ontwikkeling',sub:'Groter worden en veranderen',animal:'🐧',aname:'Pip de pinguïn',color:'#0ea5b7',
+ learn:`<h3>Groei</h3>
+<p><b>Groei</b> is het <b>groter en zwaarder worden</b> van een organisme. Een kuiken groeit, een boom groeit, jij groeit.</p>
+<h3>Ontwikkeling</h3>
+<p>Bij <b>ontwikkeling</b> verandert de <b>bouw</b> van het organisme. Er kunnen nieuwe delen ontstaan en delen kunnen hun taak beter doen. Een plant krijgt bijvoorbeeld vertakte wortels, zodat hij beter water kan opzuigen.</p>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> Groei = <b>G</b>roter en zwaarder. Ontwikkeling = <b>O</b>mbouw: de bouw verandert.</div>
+<h3>Metamorfose</h3>
+<p>Verandert een dier zó sterk dat je het niet meer herkent? Dat heet <b>metamorfose</b>.</p>
+<div class="chain"><span>🥚<i>ei</i></span><b>→</b><span>🐛<i>rups</i></span><b>→</b><span>🧶<i>pop</i></span><b>→</b><span>🦋<i>vlinder</i></span></div>
+<p>Een jonge pinguïn lijkt bij de geboorte al op een volwassen pinguïn. Hij hoeft dus vooral te <b>groeien</b>.</p>
+<p>Groei gaat niet altijd even snel. Soms is er een periode van snelle groei.</p>
+<div class="fun">🐘 <b>Wist je dat?</b> Een babyolifant weegt bij de geboorte al zo’n 100 kilo. Dat is zwaarder dan de meeste volwassen mensen, en hij groeit nog jaren door.</div>`,
+ cards:[
+  ['Wat is groei?','Groter en zwaarder worden van een organisme.'],
+  ['Wat is ontwikkeling?','De bouw van een organisme verandert. Er kunnen nieuwe delen ontstaan.'],
+  ['Wat is het nut van ontwikkeling?','Delen van het organisme kunnen hun functie beter vervullen.'],
+  ['Wat is metamorfose?','Het organisme verandert zo sterk dat je het niet meer herkent (rups → vlinder).'],
+  ['Noem de stadia van de vlinder','Ei, rups, pop, vlinder.'],
+  ['Groeit alles altijd even hard?','Nee. Groei is niet constant, er zijn periodes van snelle groei.']
+ ],
+ qs:[
+  mc('1.2','Wat is groei?','Groter en zwaarder worden',['De bouw verandert','Jongen krijgen','Eten en drinken'],'Groei is het groter en zwaarder worden van een organisme.',{pic:'🐶➡️🐕'}),
+  mc('1.2','Wat is ontwikkeling?','De bouw van een organisme verandert',['Alleen zwaarder worden','Een nieuw dier krijgen','Stoffen uitscheiden'],'Bij ontwikkeling verandert de bouw. Er kunnen nieuwe delen ontstaan.',{pic:'🌱➡️🌳'}),
+  sor('1.2','Is dit groei of ontwikkeling?',['Groei','Ontwikkeling'],[['🌳 een boom wordt hoger',0],['🌱 aan een plant ontstaan bloemknoppen',1],['👧 een meisje is 5 cm langer geworden',0],['🍅 bij een plantje verdwijnen de zaadlobben',1]],'Groter of zwaarder worden is groei. Een verandering in de bouw (nieuwe delen, delen verdwijnen) is ontwikkeling.'),
+  mc('1.2','Waarom vertakken de wortels van een plant tijdens de ontwikkeling?','Zo kunnen ze beter water opzuigen',['Zodat de plant zwaarder wordt','Zodat de plant kan lopen','Zodat de plant kan zien'],'Door ontwikkeling kunnen delen hun functie beter vervullen. Vertakte wortels nemen meer water op.',{pic:'🌱💧'}),
+  mc('1.2','Wat kan er gebeuren bij ontwikkeling?','Er ontstaan nieuwe delen',['Het organisme wordt alleen zwaarder','Het organisme stopt met leven','Het organisme krijgt een andere naam'],'Bij ontwikkeling kunnen nieuwe delen (organen) ontstaan, zoals stengels en bladeren.'),
+  mc('1.2','Een rups verandert in een vlinder. Hoe heet dat?','metamorfose',['groeispurt','celdeling','uitscheiden'],'Als een organisme onherkenbaar verandert, heet dat metamorfose.',{pic:'🐛➡️🦋'}),
+  ord('1.2','Zet de levensfasen van de vlinder in de goede volgorde.',['🥚 ei','🐛 rups','🧶 pop','🦋 vlinder'],'Ei, rups, pop, vlinder. Dit is een metamorfose.',{pic:'🦋'}),
+  mc('1.2','Welk dier maakt net als de vlinder een metamorfose door?','🐸 de kikker (kikkervisje wordt kikker)',['🐧 de pinguïn','🐕 de hond','🐘 de olifant'],'Een kikkervisje heeft kieuwen en een staart, een kikker heeft longen en poten. Hij ziet er heel anders uit.',{pic:'🐸'}),
+  mc('1.2','Een jonge pinguïn lijkt bij de geboorte al op een volwassen pinguïn. Wat gebeurt er daarna vooral?','Groei: hij wordt groter en zwaarder',['Metamorfose','Hij verandert in een ander dier','Er verandert niets meer'],'De bouw is al klaar, dus het jong hoeft vooral te groeien.',{pic:'🥚➡️🐧'}),
+  tf('1.2','Groei gaat altijd even snel.',false,'Groei is niet constant. Soms groei je snel (groeispurt), soms langzaam.',{pic:'📈'}),
+  tf('1.2','Alleen dieren groeien en ontwikkelen zich.',false,'Planten, schimmels en mensen groeien en ontwikkelen zich ook.',{pic:'🌻'}),
+  tf('1.2','Bij de groei van een mens veranderen ook de verhoudingen van het lichaam.',true,'Een baby heeft een groot hoofd in verhouding tot de rest van het lichaam. Later veranderen die verhoudingen.',{pic:'👶'}),
+  mc('1.2','🐘 Een babyolifant van 100 kilo wordt een olifant van duizenden kilo’s. Welk woord past hierbij?','groei',['metamorfose','ontwikkeling van nieuwe organen','voortplanting'],'Zwaarder worden is groei. De bouw van het jong lijkt al op die van de volwassen olifant.'),
+  mat('1.2','Koppel de omschrijving aan het goede begrip.',[['groter en zwaarder worden','groei'],['de bouw verandert','ontwikkeling'],['onherkenbaar veranderen','metamorfose'],['periode van snelle groei','groeispurt']],'Groei, ontwikkeling, metamorfose en groeispurt: vier begrippen die je moet kennen.'),
+  mc('1.2','Een tomatenplant krijgt stengels en bladeren. Wat is dit?','ontwikkeling',['groei','uitscheiden','waarnemen'],'Er ontstaan nieuwe delen. Dat is ontwikkeling.',{pic:'🍅'})
+ ]
+});
+
+/* ---------- LEVEL 3 ---------- */
+LEVELS.push({
+ id:'l3',num:3,code:'1.3',title:'De mens',sub:'Ontwikkeling en levensfasen',animal:'🐒',aname:'Mo de aap',color:'#e0457b',
+ learn:`<h3>3 typen ontwikkeling</h3>
+<div class="groups">
+ <div class="grp"><b>Lichamelijk</b><span>je lichaam verandert</span><span>baardgroei, borsten, langer worden</span></div>
+ <div class="grp"><b>Motorisch</b><span>je leert bewegingen</span><span>lopen, fietsen, een torentje bouwen</span></div>
+ <div class="grp"><b>Geestelijk</b><span>verstand, gevoel, persoonlijkheid</span><span>lezen, verliefd worden, humeurig zijn</span></div>
+</div>
+<h3>De 8 levensfasen</h3>
+<div class="stages">
+ <div><i>👶</i><b>baby</b><span>0 – 1½ jaar</span><em>hangt af van anderen, groeispurt</em></div>
+ <div><i>🧒</i><b>peuter</b><span>1½ – 4 jaar</span><em>leert praten en lopen</em></div>
+ <div><i>👧</i><b>kleuter</b><span>4 – 6 jaar</span><em>fietsen, tekenen, samen spelen</em></div>
+ <div><i>🎒</i><b>schoolkind</b><span>6 – 12 jaar</span><em>lezen, schrijven, rekenen</em></div>
+ <div><i>🧑</i><b>puber</b><span>12 – 16 jaar</span><em>groeispurt, humeur wisselt</em></div>
+ <div><i>🧑‍🎓</i><b>adolescent</b><span>16 – 21 jaar</span><em>wordt zelfstandig</em></div>
+ <div><i>🧑‍💼</i><b>volwassene</b><span>21 – 65 jaar</span><em>zelfstandig</em></div>
+ <div><i>👴</i><b>oudere</b><span>65+ jaar</span><em>heeft vaak hulp nodig</em></div>
+</div>
+<p>Let op: dit zijn <b>gemiddelde</b> leeftijden. Niet iedereen gaat even snel.</p>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> jij bent een <b>schoolkind</b> tot je 12e. Dan word je <b>puber</b> en begint de groeispurt. Eén groeispurt zit ook al in het eerste levensjaar!</div>
+<h3>Grafieken en tabellen</h3>
+<ul><li>Lees altijd eerst de <b>titel</b> en de <b>assen</b> (met eenheid).</li>
+<li><b>Lijngrafiek</b>: laat zien hoe hard iets groeit of krimpt. Een steile lijn betekent snelle groei.</li>
+<li><b>Staafgrafiek</b>: laat zien hoe een groep verdeeld is. Elke staaf is een hoeveelheid.</li>
+<li>Een <b>tabel</b> heeft kolommen en rijen.</li></ul>
+<div class="fun">🦴 <b>Wist je dat?</b> Een pasgeboren baby heeft ongeveer 300 botten. Een volwassene heeft er 206. Veel botjes groeien aan elkaar vast tijdens het opgroeien.</div>`,
+ cards:[
+  ['Wat is lichamelijke ontwikkeling?','Veranderingen in je lichaam.'],
+  ['Wat is motorische ontwikkeling?','Je leert bewegingen (lopen, fietsen).'],
+  ['Wat is geestelijke ontwikkeling?','Veranderingen van verstand, gevoelsleven en persoonlijkheid.'],
+  ['Noem de 8 levensfasen','Baby, peuter, kleuter, schoolkind, puber, adolescent, volwassene, oudere.'],
+  ['Baby en peuter: leeftijden?','Baby 0 tot 1½ jaar. Peuter 1½ tot 4 jaar.'],
+  ['Kleuter en schoolkind: leeftijden?','Kleuter 4 tot 6 jaar. Schoolkind 6 tot 12 jaar.'],
+  ['Puber en adolescent: leeftijden?','Puber 12 tot 16 jaar. Adolescent 16 tot 21 jaar.'],
+  ['Volwassene en oudere: leeftijden?','Volwassene 21 tot 65 jaar. Oudere boven 65 jaar.'],
+  ['Wat is een groeispurt?','Een periode van snelle groei.'],
+  ['Waar gebruik je een lijngrafiek voor?','Om te laten zien hoe hard iets groeit of krimpt.']
+ ],
+ qs:[
+  mc('1.3a','Je krijgt baardgroei of je lichaam wordt groter. Welke ontwikkeling is dit?','lichamelijke ontwikkeling',['motorische ontwikkeling','geestelijke ontwikkeling','geen ontwikkeling'],'Veranderingen in de bouw van je lichaam zijn lichamelijke ontwikkeling.',{pic:'🧔'}),
+  mc('1.3a','🚲 Je leert fietsen. Welke ontwikkeling is dit?','motorische ontwikkeling',['lichamelijke ontwikkeling','geestelijke ontwikkeling','geen ontwikkeling'],'Bewegingen leren is motorische ontwikkeling.'),
+  mc('1.3a','Je wordt voor het eerst verliefd. Welke ontwikkeling is dit?','geestelijke ontwikkeling',['lichamelijke ontwikkeling','motorische ontwikkeling','geen ontwikkeling'],'Gevoelens horen bij geestelijke ontwikkeling: verstand, gevoelsleven en persoonlijkheid.',{pic:'💗'}),
+  sor('1.3a','Welke soort ontwikkeling is het?',['Lichamelijk','Motorisch','Geestelijk'],[['🧍 je wordt 8 cm langer',0],['🧸 een peuter leert lopen',1],['📖 je leert rekenen',2],['🧱 een kind leert een torentje bouwen',1],['😤 je humeur wisselt sterk',2]],'Lichamelijk: je lichaam. Motorisch: bewegingen leren. Geestelijk: verstand, gevoel, persoonlijkheid.'),
+  tf('1.3a','Bij mensen vindt alleen lichamelijke ontwikkeling plaats.',false,'Er zijn drie typen: lichamelijk, motorisch en geestelijk.',{pic:'🧒'}),
+  ord('1.3b','Zet de levensfasen van jong naar oud.',['👶 baby','🧒 peuter','👧 kleuter','🎒 schoolkind','🧑 puber','🧑‍🎓 adolescent','🧑‍💼 volwassene','👴 oudere'],'Baby, peuter, kleuter, schoolkind, puber, adolescent, volwassene, oudere.',{pic:'⏳'}),
+  mat('1.3b','Koppel de levensfase aan de leeftijd (deel 1).',[['baby','0 – 1½ jaar'],['peuter','1½ – 4 jaar'],['kleuter','4 – 6 jaar'],['schoolkind','6 – 12 jaar']],'Baby 0-1½, peuter 1½-4, kleuter 4-6, schoolkind 6-12.'),
+  mat('1.3b','Koppel de levensfase aan de leeftijd (deel 2).',[['puber','12 – 16 jaar'],['adolescent','16 – 21 jaar'],['volwassene','21 – 65 jaar'],['oudere','boven 65 jaar']],'Puber 12-16, adolescent 16-21, volwassene 21-65, oudere vanaf 65.'),
+  mc('1.3b','Een kind van 5 jaar is een…','kleuter',['peuter','schoolkind','puber'],'Kleuters zijn 4 tot 6 jaar. Ze leren o.a. fietsen, tekenen en samen spelen.',{pic:'🧒'}),
+  mc('1.3b','Wie is 14 jaar?','een puber',['een schoolkind','een adolescent','een kleuter'],'Pubers zijn gemiddeld 12 tot 16 jaar.',{pic:'🎧'}),
+  mc('1.3b','Welke levensfase hoort bij “leert praten en lopen”?','peuter',['baby','schoolkind','adolescent'],'Een peuter (1½ tot 4 jaar) leert praten en lopen.',{pic:'🚼'}),
+  mc('1.3b','Welke levensfase hoort bij “leert lezen, schrijven en rekenen”?','schoolkind',['peuter','puber','volwassene'],'Een schoolkind (6 tot 12 jaar) leert lezen, schrijven en rekenen.',{pic:'🎒'}),
+  mc('1.3b','In welke levensfase beginnen de voortplantingsorganen te werken?','puber',['kleuter','baby','oudere'],'In de puberteit gaat het lichaam veranderen, en je gevoelens en humeur veranderen ook.',{pic:'🧑'}),
+  mc('1.3b','Wat is een groeispurt?','Een periode van snelle groei',['Een soort sport','Het stoppen met groeien','Een ziekte'],'Een groeispurt komt voor bij baby’s en bij pubers.',{pic:'📏'}),
+  tf('1.3b','Iedereen gaat op precies dezelfde dag naar de volgende levensfase.',false,'De leeftijden zijn gemiddelden. Sommige kinderen ontwikkelen zich sneller, andere langzamer.',{pic:'📅'}),
+  mc('1.3b','Een oma van 70 jaar is een…','oudere',['volwassene','adolescent','puber'],'Boven de 65 jaar noem je iemand een oudere (bejaarde).',{pic:'👵'}),
+  mc('gr','Welke grafiek gebruik je om te laten zien hoe snel iets groeit?','een lijngrafiek',['een staafgrafiek','een tabel','een plattegrond'],'Een lijngrafiek laat zien hoe hard iets groeit of krimpt.',{fig:['chart']}),
+  mc('gr','Hoe lang is het kind op 10 jaar volgens de grafiek? (lees goed af!)','ongeveer 138 cm',['ongeveer 102 cm','ongeveer 150 cm','ongeveer 175 cm'],'Zoek 10 jaar op de horizontale as en ga omhoog tot de lijn. Lees dan af op de verticale as.',{fig:['chart']}),
+  mc('gr','Na het 6e jaar is de lijn het steilst tussen…','12 en 14 jaar',['6 en 8 jaar','8 en 10 jaar','16 en 18 jaar'],'Daar groeit het kind het hardst: dat is de groeispurt van de puberteit.',{fig:['chart']}),
+  mc('gr','Welke grafiek gebruik je om te laten zien hoe een groep verdeeld is?','een staafgrafiek',['een lijngrafiek','een tekening','een kaart'],'Een staafgrafiek heeft staven. Elke staaf is een hoeveelheid.'),
+  tf('gr','Een tabel bestaat uit kolommen en rijen.',true,'Rijen lopen horizontaal, kolommen verticaal.')
+ ]
+});
+/* ---------- LEVEL 4 ---------- */
+LEVELS.push({
+ id:'l4',num:4,code:'2.1',title:'Organen en stelsels',sub:'Wat zit er in de romp?',animal:'🦁',aname:'Leo de leeuw',color:'#d97706',
+ learn:`<h3>Orgaan en orgaanstelsel</h3>
+<p>Een <b>orgaan</b> is een deel van een organisme met een bepaalde taak (maag, hart, long). Een <b>orgaanstelsel</b> is een groep organen die samenwerken aan één taak.</p>
+<h3>De romp: twee holtes</h3>
+<p>Het <b>middenrif</b> scheidt de <b>borstholte</b> van de <b>buikholte</b>.</p>
+<div class="groups">
+ <div class="grp"><b>Borstholte</b><span>🫁 longen</span><span>❤️ hart</span><span>luchtpijp, slokdarm, rib</span></div>
+ <div class="grp"><b>Buikholte</b><span>maag, lever</span><span>dunne darm, dikke darm</span><span>nieren</span></div>
+</div>
+<p>Slokdarm, aorta en holle ader lopen dóór het middenrif heen.</p>
+<h3>De 6 orgaanstelsels</h3>
+<div class="stelsels">
+ <div><i>🫁</i><b>Ademhalingsstelsel</b><span>ademhalen: luchtpijp, bronchie, long</span></div>
+ <div><i>🦴</i><b>Beenderstelsel</b><span>stevigheid: schedel, wervelkolom, rib, dijbeen</span></div>
+ <div><i>❤️</i><b>Bloedvatenstelsel</b><span>bloed vervoeren: hart, aorta, holle ader</span></div>
+ <div><i>💪</i><b>Spierstelsel</b><span>bewegen: biceps, buikspier, dijspier</span></div>
+ <div><i>🍽️</i><b>Verteringsstelsel</b><span>voedsel verteren: slokdarm, maag, lever, dunne en dikke darm</span></div>
+ <div><i>🧠</i><b>Zenuwstelsel</b><span>signalen doorgeven: hersenen, ruggenmerg, zenuw</span></div>
+</div>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> de naam verraadt de taak. Bloed<b>vaten</b>stelsel = vaten met bloed. Vertering = voedsel <b>ver</b>werken.</div>
+<p>Dieren hebben ook organen. Een <b>hond</b> heeft bijna dezelfde organen als jij. Een <b>sprinkhaan</b> ziet er heel anders uit, maar heeft ook hersenen, een hart, een maag en een darm.</p>
+<div class="fun">🦒 <b>Wist je dat?</b> Een giraf heeft maar 7 nekwervels, net als jij. Alleen zijn die van de giraf enorm lang. En een zeester heeft helemaal geen hersenen en geen hart!</div>`,
+ cards:[
+  ['Wat is een orgaan?','Een deel van een organisme dat een bepaalde taak uitvoert.'],
+  ['Wat is een orgaanstelsel?','Een groep samenwerkende organen met samen één functie.'],
+  ['Wat scheidt de borstholte van de buikholte?','Het middenrif.'],
+  ['Organen in de borstholte','Longen, hart, luchtpijp, slokdarm, rib, wervelkolom.'],
+  ['Organen in de buikholte','Maag, lever, dunne darm, dikke darm, nieren (en slokdarm, aorta, holle ader lopen erdoor).'],
+  ['Ademhalingsstelsel: organen?','Luchtpijp, bronchie, long.'],
+  ['Bloedvatenstelsel: organen?','Hart, aorta, holle ader.'],
+  ['Verteringsstelsel: organen?','Slokdarm, maag, lever, dunne darm, dikke darm.'],
+  ['Zenuwstelsel: organen?','Hersenen, ruggenmerg, zenuw.'],
+  ['Spierstelsel en beenderstelsel: organen?','Spier: biceps, buikspier, dijspier. Been: schedel, wervelkolom, rib, dijbeen.']
+ ],
+ qs:[
+  mc('2.1b','Wat is een orgaan?','Een deel van een organisme met een bepaalde taak',['Een groep cellen zonder taak','Een ziekte','Een soort dier'],'Voorbeeld: het hart pompt bloed door je lichaam.',{pic:'🫀'}),
+  mc('2.1b','Wat is een orgaanstelsel?','Een groep organen die samen één taak uitvoeren',['Een heel organisme','Een enkele cel','Een spier'],'Hart en bloedvaten vormen samen het bloedvatenstelsel.',{pic:'🧩'}),
+  mc('2.1a','Wat scheidt de borstholte van de buikholte?','het middenrif',['de rib','het hart','de slokdarm'],'Het middenrif is een grote spier tussen borstholte en buikholte.',{fig:['torso','middenrif']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de long',['het hart','de lever','de maag'],'De longen liggen links en rechts in de borstholte.',{fig:['torso','long']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','het hart',['de long','de lever','de nier'],'Het hart ligt in de borstholte, tussen de longen. Het pompt bloed.',{fig:['torso','hart']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de lever',['de maag','de dikke darm','de nier'],'De lever ligt in de buikholte, rechtsboven (aan jouw linkerkant op de tekening).',{fig:['torso','lever']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de maag',['de lever','de long','de dunne darm'],'De maag ligt in de buikholte en is onderdeel van het verteringsstelsel.',{fig:['torso','maag']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de dunne darm',['de dikke darm','de maag','de nier'],'De dunne darm zit opgekronkeld in het midden. De dikke darm loopt er als een lijst omheen.',{fig:['torso','dunne']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de dikke darm',['de dunne darm','de lever','de luchtpijp'],'De dikke darm loopt als een lijst om de dunne darm heen.',{fig:['torso','dikke']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de nier',['de lever','de maag','het hart'],'Je hebt twee nieren in de buikholte.',{fig:['torso','nier']}),
+  mc('2.1a','Welk orgaan wijst het pijltje aan?','de luchtpijp',['de slokdarm','de aorta','de bronchie'],'Door de luchtpijp stroomt lucht naar de longen.',{fig:['torso','luchtpijp']}),
+  sor('2.1a','Zit het orgaan in de borstholte of in de buikholte?',['Borstholte','Buikholte'],[['🫁 long',0],['🍽️ maag',1],['❤️ hart',0],['lever',1],['dikke darm',1]],'Borstholte: long, hart, luchtpijp. Buikholte: maag, lever, darmen, nieren.',{fig:['torso','holtes']}),
+  mc('2.1a','Welk orgaan loopt dóór het middenrif heen?','de slokdarm',['de maag','de long','de lever'],'Slokdarm, aorta en holle ader gaan door het middenrif.'),
+  sor('2.1b','Bij welk orgaanstelsel hoort het orgaan?',['Ademhaling','Vertering','Bloedvaten','Zenuw'],[['🫁 long',0],['lever',1],['❤️ hart',2],['🧠 hersenen',3],['dikke darm',1],['aorta',2],['luchtpijp',0]],'Long en luchtpijp: ademhaling. Lever en dikke darm: vertering. Hart en aorta: bloedvaten. Hersenen: zenuwstelsel.'),
+  sor('2.1b','Bij welk orgaanstelsel hoort het orgaan?',['Beenderstelsel','Spierstelsel','Zenuwstelsel'],[['🦴 schedel',0],['💪 biceps',1],['ruggenmerg',2],['rib',0],['dijspier',1],['zenuw',2]],'Botten (schedel, rib): beenderen. Biceps en dijspier: spieren. Ruggenmerg en zenuw: zenuwstelsel.'),
+  mat('2.1b','Koppel het orgaanstelsel aan zijn taak.',[['ademhalingsstelsel','ademhalen'],['beenderstelsel','stevigheid geven'],['bloedvatenstelsel','bloed vervoeren'],['spierstelsel','bewegen'],['verteringsstelsel','voedsel verteren'],['zenuwstelsel','signalen doorgeven']],'Alle zes stelsels met hun taak. De naam zegt het al.'),
+  mc('2.1b','De aorta hoort bij het…','bloedvatenstelsel',['ademhalingsstelsel','verteringsstelsel','spierstelsel'],'Aorta, holle ader en hart horen bij het bloedvatenstelsel.',{pic:'❤️'}),
+  mc('2.1b','Welke twee stelsels werken samen als je een stap zet?','spierstelsel en beenderstelsel',['ademhalingsstelsel en verteringsstelsel','zenuwstelsel en bloedvatenstelsel alleen','beenderstelsel en verteringsstelsel'],'Spieren zitten vast aan botten en trekken eraan. Zo kun je bewegen.',{pic:'🦵'}),
+  tf('2.1b','Een hond heeft bijna dezelfde organen als een mens.',true,'Bij de meeste zoogdieren komen dezelfde organen voor als bij mensen.',{pic:'🐕'}),
+  tf('2.1b','Insecten, zoals een sprinkhaan, hebben geen organen.',false,'Een sprinkhaan heeft hersenen, een hart, een maag en een darm.',{pic:'🦗'}),
+  mc('2.1b','Welk orgaan heeft een sprinkhaan wel, maar een mens niet?','de krop',['het hart','de hersenen','de maag'],'De krop is een deel van het spijsverteringsstelsel van een sprinkhaan.',{pic:'🦗'}),
+  tf('2.1b','Een zeester heeft hersenen en een hart.',false,'Een zeester heeft geen hersenen en geen hart, maar wel een zenuwstelsel.',{pic:'⭐'})
+ ]
+});
+
+/* ---------- LEVEL 5 ---------- */
+LEVELS.push({
+ id:'l5',num:5,code:'2.6',title:'Weefsels',sub:'Groepen cellen met één taak',animal:'🦈',aname:'Harry de haai',color:'#2f6fe4',
+ learn:`<h3>Wat is een weefsel?</h3>
+<p>Een <b>weefsel</b> is een groep cellen met dezelfde <b>vorm</b> en dezelfde <b>functie</b>. Alle cellen in een weefsel zien er hetzelfde uit en doen hetzelfde.</p>
+<div class="chain big"><span>🔬<i>cel</i></span><b>→</b><span>🧵<i>weefsel</i></span><b>→</b><span>🫀<i>orgaan</i></span><b>→</b><span>🧩<i>orgaanstelsel</i></span><b>→</b><span>🐕<i>organisme</i></span></div>
+<h3>Weefsels van mensen</h3>
+<ul><li><b>Botweefsel</b>: in je botten. Stevig door harde tussencelstof.</li>
+<li><b>Kraakbeenweefsel</b>: buigzaam, bijvoorbeeld in je oorschelp.</li>
+<li><b>Spierweefsel</b>: in je spieren. Maakt beweging.</li>
+<li><b>Zenuwweefsel</b>: in je hersenen en zenuwen. Geeft signalen door.</li></ul>
+<p>Veel weefsels hebben <b>tussencelstof</b> tussen de cellen. Hoe harder de tussencelstof, hoe steviger het weefsel.</p>
+<h3>Weefsels van planten</h3>
+<ul><li><b>Opperhuid</b>: beschermt de plant.</li><li><b>Cambium</b>: in de stam, maakt nieuw hout (jaarringen).</li></ul>
+<h3>Microscoop opruimen</h3>
+<p>Glaasjes inleveren, tafel omlaag, kleinste lens voor, lamp uit, knop uit, hoes erom.</p>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> een weefsel is net een <b>team</b>: alle spelers hebben dezelfde taak. Een orgaan is een club met meerdere teams (het hart: spierweefsel én zenuwweefsel).</div>
+<div class="fun">🦈 <b>Wist je dat?</b> Een haai heeft geen botten. Zijn skelet bestaat uit kraakbeenweefsel, net als je oorschelp en neus.</div>`,
+ cards:[
+  ['Wat is een weefsel?','Een groep cellen met dezelfde vorm en functie.'],
+  ['Noem 4 weefsels van de mens','Botweefsel, kraakbeenweefsel, spierweefsel, zenuwweefsel.'],
+  ['Noem 2 weefsels van planten','Opperhuid en cambium.'],
+  ['Wat is tussencelstof?','Stof die zich tussen de cellen van een weefsel bevindt.'],
+  ['Waarom is botweefsel stevig?','Door de harde, kalkachtige tussencelstof.'],
+  ['Waarom is kraakbeen buigzaam?','De tussencelstof is minder hard.'],
+  ['Functie van de opperhuid?','Beschermt de plant tegen invloeden van buitenaf.'],
+  ['Functie van het cambium?','Maakt nieuw hout in de stam van een boom.'],
+  ['Volgorde klein naar groot','Cel, weefsel, orgaan, orgaanstelsel, organisme.']
+ ],
+ qs:[
+  mc('2.6','Wat is een weefsel?','Een groep cellen met dezelfde vorm en functie',['Een groep verschillende organen','Een enkele cel','Een soort bot'],'In een weefsel zien alle cellen er hetzelfde uit en doen ze hetzelfde.',{pic:'🧵'}),
+  mc('2.6','Welk weefsel zit in je spieren?','spierweefsel',['zenuwweefsel','botweefsel','opperhuid'],'Spierweefsel zorgt dat spieren kunnen samentrekken.',{pic:'💪'}),
+  mc('2.6','Welk weefsel zit in je hersenen?','zenuwweefsel',['spierweefsel','kraakbeenweefsel','cambium'],'Zenuwweefsel geeft signalen door.',{pic:'🧠'}),
+  mc('2.6','Welk weefsel zit in je oorschelp? Je kunt hem dubbelvouwen!','kraakbeenweefsel',['botweefsel','spierweefsel','cambium'],'Kraakbeenweefsel is buigzaam.',{pic:'👂'}),
+  mc('2.6','🦈 Het skelet van een haai is gemaakt van…','kraakbeenweefsel',['botweefsel','spierweefsel','opperhuid'],'Haaien hebben een kraakbeenskelet. Daardoor zijn ze buigzaam en licht.'),
+  mat('2.6','Koppel de plek in het lichaam aan het weefsel.',[['botten','botweefsel'],['hersenen','zenuwweefsel'],['spieren','spierweefsel'],['oorschelp','kraakbeenweefsel']],'Elk weefsel heeft zijn eigen plek en taak.'),
+  mc('2.6','Wat is tussencelstof?','De stof tussen de cellen van een weefsel',['Een deel van de celkern','Een soort vlees','Het vlies om de cel'],'Tussencelstof zit tussen de cellen. Bij bot is het hard en kalkachtig.',{pic:'🧱'}),
+  mc('2.6','Waarom is botweefsel stevig?','De tussencelstof is hard',['Het heeft geen cellen','Het bevat veel water','Het is dun'],'De botcellen maken een kalkachtige tussencelstof.',{pic:'🦴'}),
+  mc('2.6','Waarom kun je kraakbeen wel buigen en bot niet?','De tussencelstof van kraakbeen is minder hard',['Kraakbeen heeft geen cellen','Kraakbeen is van plastic','Kraakbeen zit niet in het lichaam'],'Zachte tussencelstof maakt het weefsel buigzaam.'),
+  mc('2.6','Uit welke cellen bestaat botweefsel?','botcellen',['spiercellen','bloedcellen','zenuwcellen'],'Botcellen vormen samen botweefsel.'),
+  tf('2.6','Alle cellen in een weefsel zien er hetzelfde uit en doen hetzelfde.',true,'Dat is precies wat een weefsel is.'),
+  tf('2.6','Het hart bestaat alleen uit spierweefsel.',false,'Een orgaan bestaat uit verschillende weefsels. In het hart zit onder andere spierweefsel en zenuwweefsel.',{pic:'❤️'}),
+  ord('2.6','Zet van klein naar groot.',['cel','weefsel','orgaan','orgaanstelsel','organisme'],'Cel, weefsel, orgaan, orgaanstelsel, organisme.',{pic:'🔬➡️🐕'}),
+  mc('2.6','Welk weefsel beschermt een plant tegen invloeden van buitenaf?','opperhuid',['cambium','botweefsel','spierweefsel'],'De opperhuid ligt als beschermlaag aan de buitenkant.',{pic:'🍃'}),
+  mc('2.6','Welk weefsel in de stam van een boom maakt nieuw hout?','cambium',['opperhuid','kraakbeen','zenuwweefsel'],'Het cambium vormt elk jaar een nieuwe jaarring.',{pic:'🌳'}),
+  mat('2.6','Koppel het plantenweefsel aan de taak.',[['opperhuid','beschermt de plant'],['cambium','maakt nieuw hout']],'Opperhuid beschermt, cambium laat de stam dikker worden.'),
+  tf('2.6','Planten hebben geen weefsels.',false,'Planten hebben o.a. opperhuid en cambium.',{pic:'🌿'}),
+  ord('mic','Zet de stappen van het opruimen van de microscoop in de goede volgorde.',['Glaasjes inleveren','Tafel van de microscoop omlaag','Kleinste lens voor','Lamp uit','Knop uit','Hoes om de microscoop'],'Zo blijft de microscoop heel: eerst glaasjes weg, dan tafel omlaag, kleinste lens voor, lamp en knop uit, hoes erop.',{pic:'🔬'}),
+  mc('mic','Welke lens zet je bij het opruimen voor?','de kleinste lens',['de grootste lens','geen lens','een kapotte lens'],'Zo kan de lens niet tegen het glaasje komen.',{pic:'🔬'})
+ ]
+});
+
+/* ---------- LEVEL 6 ---------- */
+LEVELS.push({
+ id:'l6',num:6,code:'2.3',title:'De cel',sub:'De bouwstenen van het leven',animal:'🐜',aname:'Max de mier',color:'#16a34a',
+ learn:`<h3>Cellen zijn bouwstenen</h3>
+<p>Alle organismen bestaan uit <b>één of meer cellen</b>. De cel is de kleinste levensvorm. Je ziet cellen alleen onder een <b>microscoop</b>. Cellen zijn niet plat: ze hebben <b>diepte</b> (bolletje, kubus).</p>
+<h3>De dierlijke cel</h3>
+<div class="cellmap">
+ <div><b>Celmembraan</b>: dun vlies om de cel. Eiwitten erin regelen wat naar binnen en naar buiten mag.</div>
+ <div><b>Cytoplasma</b>: dikke vloeistof van water met opgeloste stoffen en zwevende deeltjes.</div>
+ <div><b>Celkern</b>: het regelcentrum. Hij regelt alles wat er in de cel gebeurt.</div>
+ <div><b>Kernmembraan</b>: vlies om de celkern. Binnenin zit het <b>kernplasma</b>.</div>
+</div>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> stel je een <b>kasteel</b> voor. Het celmembraan is de poort met de wachter, het cytoplasma is de binnenplaats, de celkern is de koning die alles regelt.</div>
+<p>De vorm van een cel past bij zijn functie. Een rode bloedcel is rond, zodat hij makkelijk door de bloedvaten stroomt. Een botcel heeft uitsteeksels, voor een stevige verbinding met andere cellen.</p>
+<div class="fun">🥚 <b>Wist je dat?</b> Jouw lichaam heeft ongeveer 30 biljoen cellen. Dat is zo’n 4000 keer zoveel als er mensen op aarde zijn. De dooier van een struisvogelei is één enkele cel!</div>`,
+ cards:[
+  ['Waaruit bestaan alle organismen?','Uit één of meer cellen.'],
+  ['Wat zijn cellen?','De bouwstenen van organismen (kleinste levensvorm).'],
+  ['Wat is het celmembraan?','Een dun vlies om het cytoplasma. Eiwitten erin regelen opname en afgifte van stoffen.'],
+  ['Wat is het cytoplasma?','Dikke vloeistof: water met opgeloste stoffen en zwevende deeltjes.'],
+  ['Wat doet de celkern?','Hij regelt alles wat er in de cel gebeurt (regelcentrum).'],
+  ['Wat is het kernmembraan?','Het vlies om de celkern.'],
+  ['Waarom is een bloedcel rond?','Zo stroomt hij makkelijk door de bloedvaten.'],
+  ['Hoe zie je cellen?','Met een microscoop.']
+ ],
+ qs:[
+  mc('2.3a','Waaruit bestaan alle organismen?','uit één of meer cellen',['uit alleen botten','uit organen zonder cellen','uit water'],'Cellen zijn de bouwstenen van alle organismen.',{pic:'🔬'}),
+  mc('2.3a','Waarmee kun je cellen bekijken?','met een microscoop',['met je blote ogen','met een loep van 2×','met een verrekijker'],'Cellen zijn zo klein dat je ze alleen onder een microscoop kunt zien.',{pic:'🔬'}),
+  mc('2.3a','Ongeveer hoeveel cellen heeft een mens?','30 biljoen',['30 duizend','30 miljoen','300'],'Dat is zo’n 4000 keer zoveel als er mensen op aarde zijn.',{pic:'🧍'}),
+  tf('2.3a','Cellen zijn platte plaatjes.',false,'Cellen hebben diepte. Ze zijn bijvoorbeeld bolletjes of kubusjes.',{pic:'⚪'}),
+  mc('2.3a','Waarom is een rode bloedcel rond?','Zo stroomt hij gemakkelijk door de bloedvaten',['Zo kan hij beter bewegen op land','Omdat een celkern rond is','Zomaar, het maakt niet uit'],'De vorm van een cel hangt samen met zijn functie.',{pic:'🩸'}),
+  mc('2.3a','Waarmee hangt de vorm van een cel samen?','met zijn functie',['met zijn kleur','met zijn leeftijd','met zijn gewicht'],'Een botcel heeft uitsteeksels, een bloedcel niet: ieder heeft een andere taak.'),
+  mc('2.3a','Wat is de kleinste levensvorm?','de cel',['het orgaan','het weefsel','het orgaanstelsel'],'Een cel is de kleinste levensvorm die bestaat.',{pic:'🔬'}),
+  mc('2.3b','Welk deel wijst het pijltje aan?','de celkern',['het celmembraan','het cytoplasma','het kernmembraan'],'De celkern is het regelcentrum van de cel.',{fig:['cell','kern']}),
+  mc('2.3b','Welk deel wijst het pijltje aan?','het celmembraan',['de celkern','het cytoplasma','het kernplasma'],'Het celmembraan is het dunne vlies om de hele cel.',{fig:['cell','membraan']}),
+  mc('2.3b','Welk deel wijst het pijltje aan?','het cytoplasma',['het celmembraan','de celkern','het kernmembraan'],'Het cytoplasma is de dikke vloeistof in de cel.',{fig:['cell','cytoplasma']}),
+  mc('2.3b','Welk deel wijst het pijltje aan?','het kernmembraan',['het celmembraan','het cytoplasma','het kernplasma'],'Het kernmembraan zit rond de celkern.',{fig:['cell','kernmembraan']}),
+  mc('2.3b','Welk deel wijst het pijltje aan?','het kernplasma',['het cytoplasma','het celmembraan','het kernmembraan'],'Het kernplasma zit in de celkern.',{fig:['cell','kernplasma']}),
+  mc('2.3b','Wat doet de celkern?','Hij regelt alles wat er in de cel gebeurt',['Hij beschermt de cel tegen kou','Hij maakt zuurstof','Hij geeft de cel kleur'],'Je kunt de celkern zien als de baas van de cel.',{pic:'🧠'}),
+  mc('2.3b','Wat regelt het celmembraan?','Welke stoffen de cel in en uit gaan',['Wat de cel doet','Hoe groot de cel wordt','Hoe de cel deelt'],'Eiwitten in het celmembraan nemen stoffen op en geven afvalstoffen af.',{pic:'🚪'}),
+  mc('2.3b','Waaruit bestaat het cytoplasma?','water met opgeloste stoffen en zwevende deeltjes',['alleen lucht','alleen vet','alleen eiwit'],'Het is een dikke vloeistof waarin de celkern ligt.'),
+  mat('2.3b','Koppel het celdeel aan zijn kenmerk.',[['celkern','regelcentrum van de cel'],['celmembraan','dun vlies om de cel'],['cytoplasma','dikke vloeistof in de cel'],['kernmembraan','vlies om de celkern']],'Vier delen van een dierlijke cel.'),
+  tf('2.3b','Een dierlijke cel heeft een celwand.',false,'Alleen plantaardige cellen hebben een celwand. Dierlijke cellen hebben alleen een celmembraan.',{pic:'🐕'}),
+  mc('2.3b','Waar ligt de celkern?','in het cytoplasma',['buiten de cel','in het celmembraan','in de tussencelstof'],'De celkern ligt midden in het cytoplasma.')
+ ]
+});
+
+/* ---------- LEVEL 7 ---------- */
+LEVELS.push({
+ id:'l7',num:7,code:'2.5',title:'Celdeling',sub:'Hoe maak je nieuwe cellen?',animal:'🐸',aname:'Fred de kikker',color:'#7c4dff',
+ learn:`<h3>Waarom delen cellen zich?</h3>
+<p>Door <b>celdeling</b> ontstaan nieuwe cellen. Zo vervang je oude cellen en zo <b>groei</b> je: als er meer nieuwe cellen ontstaan dan er oude doodgaan.</p>
+<h3>De stappen</h3>
+<div class="cdiv"></div>
+<ol><li>Van elk chromosoom wordt een <b>kopie</b> gemaakt. De <b>moedercel</b> heeft dan dubbel zoveel.</li>
+<li><b>Kerndeling</b>: er ontstaan twee kernen, elk met een volledige set chromosomen.</li>
+<li><b>Celdeling</b>: de cel deelt zich in twee <b>dochtercellen</b>.</li>
+<li><b>Plasmagroei</b>: de dochtercellen groeien doordat het cytoplasma toeneemt.</li></ol>
+<p>De dochtercellen hebben <b>dezelfde informatie</b> als de moedercel (bij de mens 46 chromosomen).</p>
+<p>Daarna ontwikkelt één dochtercel zich tot een <b>gespecialiseerde cel</b> (bijvoorbeeld een spiercel). De andere kan zich weer delen. Dit herhalende proces heet de <b>celcyclus</b>.</p>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> <b>K</b>opie, <b>K</b>erndeling, <b>C</b>eldeling, <b>P</b>lasmagroei. Zeg: <i>“Kikkers Kunnen Chillen in de Plas”</i>. Dus: KKCP.</div>
+<div class="fun">🐸 <b>Wist je dat?</b> Een kikkerdril-eitje is eerst één cel. Door celdeling wordt het een kikkervisje met miljoenen cellen. In jouw lichaam ontstaan elke seconde ongeveer een miljoen nieuwe cellen!</div>`,
+ cards:[
+  ['Wat is celdeling?','Uit één cel ontstaan twee nieuwe cellen.'],
+  ['Stappen van celdeling in volgorde','Kopie chromosomen, kerndeling, celdeling, plasmagroei.'],
+  ['Wat is de moedercel?','De cel die zich deelt.'],
+  ['Wat zijn dochtercellen?','De cellen die ontstaan na de deling.'],
+  ['Wat is plasmagroei?','De dochtercellen groeien doordat het cytoplasma toeneemt.'],
+  ['Wanneer groei je?','Als er meer nieuwe cellen ontstaan dan er oude doodgaan.'],
+  ['Waarom is de informatie in dochtercellen gelijk?','Van elk chromosoom is voor de deling een kopie gemaakt.'],
+  ['Wat is de celcyclus?','Het terugkerende proces van celdeling, groei en weer celdeling.']
+ ],
+ qs:[
+  mc('2.5','Waarom delen cellen zich?','Voor groei en om oude cellen te vervangen',['Om kleiner te worden','Om dood te gaan','Om te slapen'],'Je lichaam maakt voortdurend nieuwe cellen aan. Zo groei je en herstel je.',{pic:'🩹'}),
+  mc('2.5','Hoe heet de cel die zich deelt?','de moedercel',['de dochtercel','de stamcel zonder kern','de oudercel in het bloed'],'De moedercel deelt zich in twee dochtercellen.',{pic:'⚪➡️⚪⚪'}),
+  mc('2.5','Hoe heten de cellen die ontstaan na de celdeling?','dochtercellen',['moedercellen','zusterorganen','weefsels'],'Uit één moedercel ontstaan twee dochtercellen.'),
+  ord('2.5','Zet de stappen van celdeling in de goede volgorde.',['Moedercel, chromosomen worden gekopieerd','Kerndeling: twee kernen','Celdeling','Dochtercellen','Plasmagroei'],'Kopie, kerndeling, celdeling, dochtercellen, plasmagroei: KKCP.',{fig:['divide']}),
+  mc('2.5','Wat gebeurt er vóór de celdeling met de chromosomen?','Van elk chromosoom wordt een kopie gemaakt',['Ze verdwijnen','Ze worden gegeten','Ze veranderen in cytoplasma'],'Daardoor krijgen beide dochtercellen een volledige set.',{fig:['divide']}),
+  mc('2.5','De moedercel heeft 46 chromosomen. Hoeveel chromosomen heeft elke dochtercel?','46',['23','92','12'],'Door het kopiëren en delen houdt elke dochtercel dezelfde set: 46.',{pic:'46'}),
+  mc('2.5','Waarom hebben dochtercellen dezelfde informatie als de moedercel?','De chromosomen zijn een kopie van die van de moedercel',['Ze zitten dicht bij elkaar','Omdat ze even groot zijn','Het is toeval'],'Chromosomen bevatten de informatie. Een kopie bevat dezelfde informatie.'),
+  mc('2.5','Wat is plasmagroei?','De dochtercellen groeien doordat het cytoplasma toeneemt',['De kern wordt groter','De cel deelt zich nog een keer','Er ontstaat een kopie'],'Na de deling zijn de dochtercellen kleiner. Door plasmagroei worden ze weer even groot.'),
+  mc('2.5','Wanneer groei je?','Als er meer nieuwe cellen ontstaan dan er oude doodgaan',['Als je veel slaapt','Als alle cellen precies even oud zijn','Als je minder eet'],'Dit is de link tussen celdeling en groei.',{pic:'📏'}),
+  mc('2.5','Een cel deelt zich elk uur. Je begint met 1 cel. Hoeveel cellen zijn er na 4 uur?','16',['4','8','12'],'1 → 2 → 4 → 8 → 16. Het aantal verdubbelt steeds.',{pic:'⏱️'}),
+  mc('2.5','Een cel deelt zich elk uur. Je begint met 1 cel. Hoeveel cellen zijn er na 7 uur?','128',['14','49','64'],'1, 2, 4, 8, 16, 32, 64, 128. Zeven verdubbelingen.',{pic:'⏱️'}),
+  mc('2.5','Wat gebeurt er na de celdeling met een van de dochtercellen?','Hij kan een gespecialiseerde cel worden, bijvoorbeeld een spiercel',['Hij verdwijnt','Hij wordt weer een moedercel van een ander organisme','Hij verliest zijn kern'],'De andere dochtercel kan zich weer delen.'),
+  mc('2.5','Hoe heet het terugkerende proces van celdeling, groei en weer celdeling?','de celcyclus',['de metamorfose','de levenscyclus van de vlinder','het verteringsstelsel'],'De celcyclus is belangrijk voor groei en ontwikkeling.'),
+  tf('2.5','Dochtercellen zijn genetisch gelijk aan de moedercel.',true,'Ze hebben dezelfde chromosomen, dus dezelfde informatie.'),
+  tf('2.5','Voor de celdeling worden de chromosomen gekopieerd.',true,'Anders zouden de dochtercellen te weinig chromosomen krijgen.'),
+  mc('2.5','🐸 Een kikkereitje is één cel. Hoe wordt het een kikkervisje met miljoenen cellen?','door celdeling',['door metamorfose','door voeden','door waarnemen'],'Cellen delen zich steeds opnieuw: 1, 2, 4, 8…',{pic:'🐸'}),
+  mc('2.5','In een jaar verlies je 3,5 kg huidcellen. Waarom wordt je huid niet dunner?','Door celdeling ontstaan steeds nieuwe huidcellen',['Je eet meer','Je huid groeit nooit','De dode cellen komen terug'],'Het aantal cellen blijft ongeveer gelijk door steeds nieuwe cellen te maken.',{pic:'🧴'}),
+  mc('2.5','Een chemokuur vernietigt snel delende cellen. Waarom kun je daardoor kaal worden?','Haarwortelcellen delen zich snel',['Haren hebben geen cellen','Haren zijn levenloos','Chemo is een soort shampoo'],'Cellen die zich snel delen worden geraakt, ook gezonde zoals haarwortelcellen.',{pic:'💈'})
+ ]
+});
+
+/* ---------- Mix-level ---------- */
+const MIX={id:'mix',title:'Safari-mix',sub:'Alles door elkaar',animal:'🦉',aname:'Ollie de uil',color:'#0f766e'};
+/* ===== Aanvullingen na controle van de leerdoelen + spreekvragen ===== */
+const say=(ld,q,ans,keys,e,x={})=>({t:'say',ld,q,ans,keys,e,...x});
+const L=id=>LEVELS.find(l=>l.id===id);
+
+/* 1.3 levensfasen met kenmerken en grafieken */
+L('l3').qs.push(
+ mat('1.3b','Koppel de levensfase aan wat een mens dan doet of leert (deel 1).',[['baby','hangt af van anderen, groeispurt'],['peuter','leert praten en lopen'],['kleuter','leert fietsen, tekenen en samen spelen'],['schoolkind','leert lezen, schrijven en rekenen']],'Dit zijn de kenmerken van de eerste vier levensfasen.',{pic:'👶🧒👧🎒'}),
+ mat('1.3b','Koppel de levensfase aan wat een mens dan doet of leert (deel 2).',[['puber','voortplantingsorganen gaan werken, humeur wisselt'],['adolescent','leert zelfstandig te zijn'],['volwassene','gaat werken, krijgt kinderen'],['oudere','heeft vaak hulp nodig']],'Dit zijn de kenmerken van de laatste vier levensfasen.',{pic:'🧑🧑‍🎓🧑‍💼👴'}),
+ mc('1.3b','Welke levensfase is afhankelijk van andere mensen?','baby',['puber','adolescent','volwassene'],'Een baby kan nog niets zelf en is afhankelijk van anderen.',{pic:'👶'}),
+ mc('gr','Wat moet er altijd bij de assen van een grafiek staan?','wat je meet en de eenheid, bijvoorbeeld Lengte (cm)',['alleen de titel','de naam van degene die de grafiek maakte','niets, dat zie je vanzelf'],'Lees altijd de titel en de assen goed door. Daar staat belangrijke informatie.',{fig:['chart']}),
+ say('1.3a','Noem de drie typen ontwikkeling bij de mens. Zeg het hardop.','Lichamelijke, motorische en geestelijke ontwikkeling.',[['lichamelijk'],['motorisch'],['geestelijk']],'Lichamelijk: je lichaam. Motorisch: bewegingen leren. Geestelijk: verstand, gevoel en persoonlijkheid.',{pic:'🗣️'}),
+ say('1.3b','Noem de acht levensfasen van de mens in de goede volgorde.','Baby, peuter, kleuter, schoolkind, puber, adolescent, volwassene en oudere.',[['baby'],['peuter'],['kleuter'],['schoolkind'],['puber'],['adolescent'],['volwassene'],['oudere','bejaarde']],'Baby, peuter, kleuter, schoolkind, puber, adolescent, volwassene, oudere.',{pic:'🗣️',min:7})
+);
+/* 1.1 */
+L('l1').qs.push(
+ say('1.1.2','Noem de drie levenskenmerken die te maken hebben met stoffen opnemen en afgeven.','Ademhalen, voeden en uitscheiden.',[['adem'],['voed','eten'],['uitscheid']],'Onthoud 3 – 2 – 2.',{pic:'🗣️'}),
+ say('1.1.2','Noem de twee levenskenmerken die te maken hebben met voortbestaan.','Voortplanten en groeien.',[['voortplant'],['groei']],'Voortplanten en groeien zorgen dat een soort blijft bestaan.',{pic:'🗣️'}),
+ say('1.1.1','Leg uit: wat is een organisme?','Een organisme is een levend wezen. Het heeft levenskenmerken.',[['levend'],['wezen','levenskenmerken']],'Een organisme is een levend wezen met levenskenmerken.',{pic:'🗣️',min:2})
+);
+/* 1.2 */
+L('l2').qs.push(
+ say('1.2','Wat is groei? Zeg het in je eigen woorden.','Groter en zwaarder worden.',[['groter'],['zwaarder']],'Groei is het groter en zwaarder worden van een organisme.',{pic:'🗣️'}),
+ say('1.2','Wat is ontwikkeling? Zeg het in je eigen woorden.','De bouw van het organisme verandert.',[['bouw','verandert','veranderen','verandering']],'Bij ontwikkeling verandert de bouw. Er kunnen nieuwe delen ontstaan.',{pic:'🗣️'})
+);
+/* 2.1 incl. dwarsdoorsnede */
+L('l4').qs.push(
+ mc('2.1a','Dit is een dwarsdoorsnede van de romp (borstholte). Welk deel wijst het pijltje aan?','de wervelkolom',['de slokdarm','de aorta','de rib'],'De wervelkolom zit aan de rugzijde, onderaan in de doorsnede.',{fig:['dws','wervel']}),
+ mc('2.1a','Dwarsdoorsnede van de borstholte. Welk deel wijst het pijltje aan?','de rib',['de wervelkolom','de long','het hart'],'De ribben vormen een kooi om de borstholte en beschermen hart en longen.',{fig:['dws','rib']}),
+ mc('2.1a','Dwarsdoorsnede van de borstholte. Welk orgaan wijst het pijltje aan?','het hart',['de long','de slokdarm','de aorta'],'Het hart ligt in het midden van de borstholte, tussen de longen.',{fig:['dws','hart']}),
+ mc('2.1a','Dwarsdoorsnede van de borstholte. Welk orgaan wijst het pijltje aan?','de long',['het hart','de slokdarm','de wervelkolom'],'Links en rechts van het hart liggen de longen.',{fig:['dws','long']}),
+ mc('2.1a','Dwarsdoorsnede van de borstholte. Welk deel wijst het pijltje aan?','de slokdarm',['de aorta','de luchtpijp','de rib'],'De slokdarm ligt tussen het hart en de wervelkolom.',{fig:['dws','slok']}),
+ mc('2.1a','Dwarsdoorsnede van de borstholte. Welk bloedvat wijst het pijltje aan?','de aorta',['de slokdarm','de wervelkolom','de holle ader'],'De aorta ligt vlak bij de wervelkolom en voert bloed van het hart naar het lichaam.',{fig:['dws','aorta']}),
+ say('2.1b','Noem de zes orgaanstelsels van de mens.','Ademhalingsstelsel, beenderstelsel, bloedvatenstelsel, spierstelsel, verteringsstelsel en zenuwstelsel.',[['ademhaling'],['beender','botten'],['bloedvat'],['spier'],['vertering'],['zenuw']],'Zes stelsels: ademhaling, beenderen, bloedvaten, spieren, vertering, zenuwen.',{pic:'🗣️',min:5}),
+ say('2.1a','Wat scheidt de borstholte van de buikholte?','Het middenrif.',[['middenrif']],'Het middenrif scheidt de borstholte van de buikholte.',{pic:'🗣️'})
+);
+/* 2.6 */
+L('l5').qs.push(
+ mat('2.6','Koppel het weefsel aan zijn functie.',[['botweefsel','geeft stevigheid'],['spierweefsel','trekt samen en zorgt voor beweging'],['zenuwweefsel','geeft signalen door'],['kraakbeenweefsel','buigzaam en steunend']],'Elk weefsel heeft een eigen taak. Dat past bij de cellen en de tussencelstof.'),
+ say('2.6','Noem vier weefsels van de mens.','Botweefsel, kraakbeenweefsel, spierweefsel en zenuwweefsel.',[['bot'],['kraakbeen'],['spier'],['zenuw']],'Dit zijn de vier weefsels die je moet kennen.',{pic:'🗣️',min:3}),
+ say('2.6','Wat is een weefsel?','Een groep cellen met dezelfde vorm en dezelfde functie.',[['cellen','cel'],['zelfde','dezelfde','gelijk','functie']],'Een weefsel is een groep cellen met dezelfde vorm en functie.',{pic:'🗣️',min:2})
+);
+/* 2.3 */
+L('l6').qs.push(
+ say('2.3b','Noem de delen van een dierlijke cel.','Celkern, celmembraan en cytoplasma.',[['celkern','kern'],['celmembraan','membraan'],['cytoplasma','celplasma','plasma']],'Een dierlijke cel heeft een celkern, celmembraan en cytoplasma. De kern heeft een kernmembraan.',{pic:'🗣️'}),
+ say('2.3b','Wat doet de celkern?','Hij regelt alles wat er in de cel gebeurt.',[['regel','baas','stuur','leid','bestuur']],'De celkern is het regelcentrum van de cel.',{pic:'🗣️'})
+);
+/* 2.5 */
+L('l7').qs.push(
+ say('2.5','Noem de stappen van de celdeling in de goede volgorde.','Kopie van de chromosomen, kerndeling, celdeling en plasmagroei.',[['kopie','kopi'],['kerndeling'],['celdeling'],['plasmagroei','plasma groei']],'KKCP: Kopie, Kerndeling, Celdeling, Plasmagroei.',{pic:'🗣️',min:3}),
+ say('2.5','Wat is plasmagroei?','De dochtercellen groeien doordat het cytoplasma toeneemt.',[['cytoplasma','plasma'],['groei','groter','toe']],'Plasmagroei: de dochtercellen worden groter doordat het cytoplasma toeneemt.',{pic:'🗣️',min:2})
+);
+/* ===================== Afbeeldingen (SVG) ===================== */
+function badge(tx,ty,side){
+  const bx=side==='l'?22:278;
+  return `<g class="pulse"><line x1="${bx}" y1="${ty}" x2="${tx}" y2="${ty}" stroke="#1b1b1b" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <circle cx="${tx}" cy="${ty}" r="5" fill="#ff006e"/></g>
+  <circle cx="${bx}" cy="${ty}" r="16" fill="#ff006e" stroke="#fff" stroke-width="3"/><text x="${bx}" y="${ty+6}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">?</text>`;
+}
+const ORG={
+ long:{t:[100,150],side:'l',svg:'<ellipse cx="112" cy="158" rx="33" ry="50" fill="#ffb3c1" stroke="#d9697f" stroke-width="3"/><ellipse cx="190" cy="158" rx="33" ry="50" fill="#ffb3c1" stroke="#d9697f" stroke-width="3"/>'},
+ hart:{t:[165,180],side:'r',svg:'<path d="M160 207C128 186 130 158 150 158C157 158 160 164 160 168C160 164 164 158 172 158C192 158 192 186 160 207Z" fill="#e63946" stroke="#9d0208" stroke-width="3"/>'},
+ luchtpijp:{t:[151,105],side:'r',svg:'<rect x="145" y="80" width="12" height="60" rx="5" fill="#9aa7b4" stroke="#5c6b7a" stroke-width="2"/><path d="M151 138L128 158M151 138L174 158" stroke="#9aa7b4" stroke-width="6" stroke-linecap="round"/>'},
+ slokdarm:{t:[160,190],side:'r',svg:'<path d="M160 84L160 216Q161 228 176 232" stroke="#f59e0b" stroke-width="7" fill="none" stroke-linecap="round"/>'},
+ aorta:{t:[168,255],side:'r',svg:'<path d="M168 170L168 292" stroke="#c1121f" stroke-width="6" fill="none" stroke-linecap="round"/>'},
+ holle:{t:[146,255],side:'l',svg:'<path d="M146 176L146 292" stroke="#1d4ed8" stroke-width="6" fill="none" stroke-linecap="round"/>'},
+ lever:{t:[104,230],side:'l',svg:'<path d="M74 226C80 210 130 204 160 214C158 236 140 250 112 248C92 248 76 242 74 226Z" fill="#a0522d" stroke="#6b3410" stroke-width="3"/>'},
+ maag:{t:[196,236],side:'r',svg:'<path d="M168 222C176 214 206 214 214 230C220 246 204 256 188 252C172 250 162 232 168 222Z" fill="#f4a261" stroke="#c46a1a" stroke-width="3"/>'},
+ nier:{t:[130,264],side:'l',svg:'<ellipse cx="130" cy="264" rx="9" ry="15" fill="#7f1d1d" stroke="#3f0b0b" stroke-width="2"/><ellipse cx="172" cy="264" rx="9" ry="15" fill="#7f1d1d" stroke="#3f0b0b" stroke-width="2"/>'},
+ dikke:{t:[96,320],side:'l',svg:'<path d="M98 332L98 296Q98 286 108 286L192 286Q202 286 202 296L202 332Q202 342 192 342L108 342Q98 342 98 332Z" fill="none" stroke="#d4a017" stroke-width="13" stroke-linejoin="round"/>'},
+ dunne:{t:[130,306],side:'l',svg:'<path d="M114 302Q126 292 136 302T158 302T182 302M114 314Q126 324 140 314T168 314T186 314M116 328Q132 320 146 328T172 328T184 324" stroke="#b5838d" stroke-width="8" fill="none" stroke-linecap="round"/>'},
+ middenrif:{t:[66,208],side:'l',svg:'<path d="M60 214Q150 176 240 214" stroke="#b45309" stroke-width="6" fill="none" stroke-linecap="round"/>'}
+};
+const ORDER_DRAW=['slokdarm','aorta','holle','long','luchtpijp','hart','lever','maag','nier','dikke','dunne','middenrif'];
+function torsoSVG(hl){
+  let s='<svg viewBox="0 0 300 372" role="img" aria-label="Torso met organen">';
+  s+='<circle cx="150" cy="38" r="28" fill="#f2c9a0" stroke="#c9996b" stroke-width="3"/><rect x="138" y="62" width="24" height="24" fill="#f2c9a0"/>';
+  s+='<path d="M60 98Q150 76 240 98Q254 150 248 215Q246 305 224 356L76 356Q54 305 52 215Q46 150 60 98Z" fill="#f7d9b8" stroke="#c9996b" stroke-width="3"/>';
+  if(hl==='holtes'){
+    s+='<text x="150" y="132" text-anchor="middle" font-size="13" font-weight="800" fill="#7c2d12" font-family="Nunito,sans-serif">BORSTHOLTE</text>';
+    s+='<text x="150" y="276" text-anchor="middle" font-size="13" font-weight="800" fill="#7c2d12" font-family="Nunito,sans-serif">BUIKHOLTE</text>';
+  }
+  ORDER_DRAW.forEach(k=>{s+=`<g>${ORG[k].svg}</g>`});
+  if(hl && ORG[hl]){
+    s+=`<g class="pulse" style="filter:drop-shadow(0 0 5px #ff006e)">${ORG[hl].svg.replace(/stroke="#[0-9a-fA-F]+"/g,'stroke="#ff006e"').replace(/fill="#[0-9a-fA-F]+"/g,m=>m)}</g>`;
+    s+=badge(ORG[hl].t[0],ORG[hl].t[1],ORG[hl].side);
+  }
+  return s+'</svg>';
+}
+const DWS={
+ rib:{t:[44,126],side:'l',svg:'<ellipse cx="150" cy="120" rx="108" ry="84" fill="none" stroke="#e9d9bd" stroke-width="8" stroke-dasharray="26 6"/>'},
+ long:{t:[84,110],side:'l',svg:'<ellipse cx="86" cy="112" rx="40" ry="58" fill="#ffb3c1" stroke="#d9697f" stroke-width="3"/><ellipse cx="214" cy="112" rx="40" ry="58" fill="#ffb3c1" stroke="#d9697f" stroke-width="3"/>'},
+ hart:{t:[150,92],side:'r',svg:'<ellipse cx="150" cy="96" rx="34" ry="30" fill="#e63946" stroke="#9d0208" stroke-width="3"/>'},
+ slok:{t:[150,152],side:'r',svg:'<circle cx="150" cy="152" r="9" fill="#f59e0b" stroke="#a96500" stroke-width="2"/>'},
+ aorta:{t:[134,172],side:'l',svg:'<circle cx="134" cy="172" r="9" fill="#c1121f" stroke="#7a0b13" stroke-width="2"/>'},
+ wervel:{t:[150,200],side:'l',svg:'<circle cx="150" cy="200" r="20" fill="#f1ead9" stroke="#b9a77c" stroke-width="3"/><circle cx="150" cy="200" r="7" fill="#b9a77c"/><path d="M150 220L150 232" stroke="#b9a77c" stroke-width="8" stroke-linecap="round"/>'}
+};
+function dwsSVG(hl){
+  let s='<svg viewBox="0 0 300 250" role="img" aria-label="Dwarsdoorsnede van de borstholte">';
+  s+='<ellipse cx="150" cy="122" rx="128" ry="98" fill="#f7d9b8" stroke="#c9996b" stroke-width="3"/>';
+  s+='<text x="150" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12" font-family="Nunito,sans-serif">VOORKANT</text><text x="150" y="246" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12" font-family="Nunito,sans-serif">RUGZIJDE</text>';
+  ['rib','long','hart','slok','aorta','wervel'].forEach(k=>{s+=`<g>${DWS[k].svg}</g>`});
+  if(hl&&DWS[hl]){s+=`<g class="pulse" style="filter:drop-shadow(0 0 5px #ff006e)">${DWS[hl].svg.replace(/stroke="#[0-9a-fA-F]+"/g,'stroke="#ff006e"')}</g>`;s+=badge(DWS[hl].t[0],DWS[hl].t[1],DWS[hl].side)}
+  return s+'</svg>';
+}
+const CELLT={membraan:[261,58,'r'],cytoplasma:[228,150,'r'],kern:[118,96,'l'],kernmembraan:[72,98,'l'],kernplasma:[132,130,'l']};
+function cellSVG(hl){
+  const E='M15 115a135 100 0 1 0 270 0a135 100 0 1 0 -270 0', C='M70 112a48 48 0 1 0 96 0a48 48 0 1 0 -96 0';
+  let s='<svg viewBox="0 0 300 230" role="img" aria-label="Dierlijke cel">';
+  s+=`<ellipse cx="150" cy="115" rx="135" ry="100" fill="#fff0b3" stroke="#e8590c" stroke-width="7"/>`;
+  [[210,60],[240,110],[200,170],[150,195],[90,180],[250,150],[190,95],[60,150],[170,40],[225,190]].forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#f2b705"/>`});
+  s+='<circle cx="118" cy="112" r="48" fill="#ddd0ff" stroke="#5b3fd1" stroke-width="5"/>';
+  s+='<g stroke="#7b2cbf" stroke-width="4" stroke-linecap="round" fill="none"><path d="M96 98l14 14M110 98l-14 14"/><path d="M122 120l14 14M136 120l-14 14"/><path d="M102 126l12 10"/><path d="M128 92l12 12"/></g>';
+  if(hl){
+    const st='fill="rgba(255,0,110,.28)" stroke="#ff006e" stroke-width="8"';
+    if(hl==='membraan')s+=`<path class="pulse" d="${E}" fill="none" stroke="#ff006e" stroke-width="10"/>`;
+    if(hl==='cytoplasma')s+=`<path class="pulse" fill-rule="evenodd" fill="rgba(255,0,110,.35)" d="${E} ${C}"/>`;
+    if(hl==='kern')s+=`<circle class="pulse" cx="118" cy="112" r="52" ${st}/>`;
+    if(hl==='kernmembraan')s+=`<circle class="pulse" cx="118" cy="112" r="48" fill="none" stroke="#ff006e" stroke-width="10"/>`;
+    if(hl==='kernplasma')s+=`<circle class="pulse" cx="118" cy="112" r="38" fill="rgba(255,0,110,.3)" stroke="#ff006e" stroke-width="3" stroke-dasharray="6 4"/>`;
+    const t=CELLT[hl];s+=badge(t[0],t[1],t[2]);
+  }
+  return s+'</svg>';
+}
+const CH=[[0,50],[2,87],[4,102],[6,115],[8,128],[10,138],[12,150],[14,165],[16,175],[18,178]];
+function chartSVG(){
+  const L=48,R=326,T=26,B=190,X=a=>L+(R-L)*a/18,Y=c=>B-(B-T)*c/200;
+  let s='<svg viewBox="0 0 340 238" role="img" aria-label="Lijngrafiek: lengte van een kind tegen leeftijd">';
+  s+='<text x="170" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#2b2118" font-family="Nunito,sans-serif">Lengte van een kind (voorbeeld)</text>';
+  for(let c=0;c<=200;c+=20){s+=`<line x1="${L}" y1="${Y(c)}" x2="${R}" y2="${Y(c)}" stroke="${c%40?'#eadfc9':'#d6c6a5'}" stroke-width="1"/>`;if(c%40===0)s+=`<text x="${L-6}" y="${Y(c)+4}" text-anchor="end" font-size="11" fill="#2b2118" font-family="Nunito,sans-serif">${c}</text>`}
+  for(let a=0;a<=18;a+=2){s+=`<line x1="${X(a)}" y1="${T}" x2="${X(a)}" y2="${B}" stroke="#eadfc9"/><text x="${X(a)}" y="${B+15}" text-anchor="middle" font-size="11" fill="#2b2118" font-family="Nunito,sans-serif">${a}</text>`}
+  s+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#2b2118" stroke-width="2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#2b2118" stroke-width="2"/>`;
+  s+=`<text x="${(L+R)/2}" y="${B+32}" text-anchor="middle" font-size="12" font-weight="800" fill="#2b2118" font-family="Nunito,sans-serif">Leeftijd (jaar)</text>`;
+  s+=`<text transform="translate(12 ${(T+B)/2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="800" fill="#2b2118" font-family="Nunito,sans-serif">Lengte (cm)</text>`;
+  s+=`<polyline fill="none" stroke="#e0457b" stroke-width="3.5" stroke-linejoin="round" points="${CH.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  CH.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="#e0457b" stroke="#fff" stroke-width="1.5"/>`});
+  return s+'</svg>';
+}
+function divideHTML(){
+  const cell=(n,k)=>{
+    const mk=(cx,cy,r,num,dbl)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff0b3" stroke="#e8590c" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${r*0.42}" fill="#ddd0ff" stroke="#5b3fd1" stroke-width="2"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#2b1a6b" font-family="Nunito,sans-serif">${num}</text>`;
+    if(k===0)return mk(45,45,34,'46');
+    if(k===1)return mk(45,45,34,'46+46');
+    if(k===2)return `<ellipse cx="45" cy="45" rx="40" ry="30" fill="#fff0b3" stroke="#e8590c" stroke-width="3"/><circle cx="26" cy="45" r="13" fill="#ddd0ff" stroke="#5b3fd1" stroke-width="2"/><circle cx="64" cy="45" r="13" fill="#ddd0ff" stroke="#5b3fd1" stroke-width="2"/><text x="26" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#2b1a6b">46</text><text x="64" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#2b1a6b">46</text>`;
+    if(k===3)return mk(24,45,19,'46')+mk(66,45,19,'46');
+    return mk(23,45,22,'46')+mk(67,45,22,'46');
+  };
+  const names=['moedercel','kopie','kerndeling','celdeling','plasmagroei'];
+  return `<div class="illu"><div style="display:flex;gap:2px;justify-content:space-between;flex-wrap:wrap">${names.map((n,i)=>`<div style="flex:1 1 90px;text-align:center"><svg viewBox="0 0 90 90" style="max-width:90px;margin:0 auto">${cell(n,i)}</svg><div style="font:800 .8rem Nunito,sans-serif">${i+1}. ${n}</div></div>`).join('')}</div></div>`;
+}
+function figHTML(q){
+  let h='';
+  if(q.fig){const f=q.fig;
+    if(f[0]==='torso')h+=`<div class="illu">${torsoSVG(f[1])}</div>`;
+    else if(f[0]==='dws')h+=`<div class="illu">${dwsSVG(f[1])}</div>`;
+    else if(f[0]==='cell')h+=`<div class="illu">${cellSVG(f[1])}</div>`;
+    else if(f[0]==='chart')h+=`<div class="illu">${chartSVG()}</div>`;
+    else if(f[0]==='divide')h+=divideHTML();
+  }
+  if(q.pic)h+=`<div class="pic" aria-hidden="true">${q.pic}</div>`;
+  return h;
+}
+
+/* ===================== Gegevens, opslag ===================== */
+const ALLQ=[],Q={};
+LEVELS.forEach(lv=>lv.qs.forEach((q,i)=>{q.id=lv.id+'.'+i;q.lv=lv.id;ALLQ.push(q);Q[q.id]=q}));
+const LV={};LEVELS.forEach(l=>LV[l.id]=l);LV.mix=MIX;
+const KEY='bioSafari.v1',PASS=0.8,ROUND=10,MIXN=20;
+const INT=[0,6,24,72,168].map(h=>h*3600e3);
+let storageOk=true,mem=null;
+const defaults=()=>({name:'',levels:{},q:{},round:null,last:null,auto:false,sound:true,voice:'',xp:0,days:[],mix:{best:0,passes:0},cards:{}});
+function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(defaults(),JSON.parse(r))}catch(e){storageOk=false}return defaults()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
+const $=(s,el=document)=>el.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-120)}}
+function streak(){
+  const set=new Set(S.days);let d=new Date(),n=0;
+  const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!set.has(f(d)))d.setDate(d.getDate()-1);
+  while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const lvState=id=>S.levels[id]||{};
+const unlocked=n=>n===1||!!lvState(LEVELS[n-2].id).passed;
+const allPassed=()=>LEVELS.every(l=>lvState(l.id).passed);
+const starsFor=p=>p>=1?3:p>=.9?2:p>=PASS?1:0;
+const starsHTML=n=>`<span class="stars" aria-label="${n} van 3 sterren">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">⭐</i>`).join('')}</span>`;
+function mastery(q){const s=S.q[q.id];return s?Math.min(s.box,3)/3:0}
+function dueIds(){const n=Date.now();return ALLQ.filter(q=>{const s=S.q[q.id];return s&&s.due<=n}).map(q=>q.id)}
+
+/* ===================== Audio ===================== */
+const TTS='speechSynthesis' in window;let voice=null,nlVoices=[];
+function voiceScore(v){let n=0;const m=v.name;if(/premium|enhanced|neural|natural|online/i.test(m))n+=5;if(/google/i.test(m))n+=3;if(/^nl[-_]NL/i.test(v.lang))n+=2;if(/ellen|claire|xander|colette|fenna|maarten|laura|flo\b/i.test(m))n+=1;if(v.localService===false)n+=1;return n}
+function pickVoice(){try{nlVoices=speechSynthesis.getVoices().filter(x=>/^nl/i.test(x.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));voice=(S.voice&&nlVoices.find(v=>v.name===S.voice))||nlVoices[0]||null}catch(e){}}
+if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+const plain=t=>String(t).replace(/<[^>]+>/g,' ').replace(/→/g,' wordt ').replace(/KKCP/g,'K K C P').replace(/(\d)\s?½/g,'$1 en een half').replace(/1 en een half/g,'anderhalf').replace(/\bcm\b/g,'centimeter').replace(/\bkg\b/g,'kilo').replace(/(\d)\s?[–—-]\s?(\d)/g,'$1 tot $2').replace(/[–—]/g,', ').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').replace(/\s+/g,' ').trim();
+function stopSpeak(){if(TTS)try{speechSynthesis.cancel()}catch(e){}}
+function speak(text){
+  if(!TTS)return;stopSpeak();
+  const t=plain(text);if(!t)return;
+  const parts=t.match(/[^.!?:]+[.!?:]?/g)||[t];const chunks=[];let c='';
+  parts.forEach(p=>{if((c+p).length>170){if(c)chunks.push(c);c=p}else c+=p});if(c)chunks.push(c);
+  chunks.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='nl-NL';if(voice)u.voice=voice;u.rate=.92;u.pitch=1;try{speechSynthesis.speak(u)}catch(e){}});
+}
+let ac=null;
+function tone(seq){
+  if(!S.sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
+    seq.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+      const st=t0+i*.11;g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(.18,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.2);o.start(st);o.stop(st+.22)});
+  }catch(e){}
+}
+const sfx={ok:()=>tone([660,880]),bad:()=>tone([260,200]),win:()=>tone([523,659,784,1047])};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function rain(list){
+  const box=$('#rain');box.innerHTML='';
+  for(let i=0;i<26;i++){const s=document.createElement('span');s.textContent=list[i%list.length];s.style.left=Math.random()*96+'%';s.style.animationDuration=(2.5+Math.random()*2.5)+'s';s.style.animationDelay=(Math.random()*1.2)+'s';box.appendChild(s)}
+  setTimeout(()=>{box.innerHTML=''},6500);
+}
+
+/* ===================== Rondes ===================== */
+function weightOf(q){const s=S.q[q.id];if(!s)return 3;return [5,3,2,1.2,.8][s.box]||1}
+function weightedPick(pool,n){
+  const res=[],p=pool.slice();const cap=n>12?4:2;let sc=0;
+  while(res.length<n&&p.length){
+    const w=p.map(weightOf),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;
+    for(;i<p.length-1;i++){r-=w[i];if(r<=0)break}
+    const pk=p.splice(i,1)[0];
+    if(pk.t==='say'){if(sc>=cap)continue;sc++}
+    res.push(pk);
+  }
+  return res;
+}
+function startRound(kind,lvId,ids){
+  let list;
+  if(kind==='level'){list=weightedPick(LV[lvId].qs,Math.min(ROUND,LV[lvId].qs.length))}
+  else if(kind==='mix'){list=weightedPick(ALLQ,MIXN)}
+  else if(kind==='daily'){
+    const due=dueIds().map(i=>Q[i]);list=shuffle(due).slice(0,ROUND);
+    if(list.length<6){const seen=ALLQ.filter(q=>S.q[q.id]&&!list.includes(q)).sort((a,b)=>S.q[a.id].box-S.q[b.id].box).slice(0,6-list.length);list=list.concat(seen)}
+  }else{list=ids.map(i=>Q[i])}
+  if(!list.length)return;
+  S.round={kind,lvId,queue:shuffle(list).map(q=>({id:q.id,again:0})),idx:0,first:{},log:[]};
+  save();V={name:'quiz'};render();
+}
+function updateStat(id,ok,repeat){
+  const s=S.q[id]||{box:0,seen:0,right:0,due:0};
+  s.seen++;if(ok)s.right++;
+  if(!repeat){s.box=ok?Math.min(4,s.box+1):0}else if(ok){s.box=Math.max(1,s.box)}
+  s.due=Date.now()+INT[s.box];S.q[id]=s;
+}
+function finishRound(){
+  const R=S.round;const log=R.log;const total=log.length;const good=log.filter(x=>x.ok).length;const pct=total?good/total:0;
+  let passed=false,newlyPassed=false;
+  markDay();
+  if(R.kind==='level'){
+    const L=S.levels[R.lvId]||{attempts:0,best:0,stars:0,passed:false};
+    L.attempts++;L.best=Math.max(L.best,pct);L.stars=Math.max(L.stars,starsFor(pct));
+    passed=pct>=PASS;if(passed&&!L.passed){L.passed=true;newlyPassed=true}
+    S.levels[R.lvId]=L;
+  }else if(R.kind==='mix'){
+    S.mix.best=Math.max(S.mix.best,pct);passed=pct>=PASS;if(passed)S.mix.passes++;
+  }
+  S.last={kind:R.kind,lvId:R.lvId,log,pct,good,total,passed,newlyPassed};
+  S.round=null;save();V={name:'result'};render();
+  if(passed){sfx.win();rain(R.kind==='level'?[LV[R.lvId].animal,'⭐','🎉']:['🦉','🐘','🦁','🐧','🐸','🐕','⭐'])}
+  if(S.auto)speak(passed?'Gehaald! '+good+' van de '+total+' goed.':'Je had '+good+' van de '+total+' goed. Even oefenen en dan haal je het!');
+}
+const PRAISE=['Goed zo!','Top!','Yes!','Dat weet je!','Slim hoor!','Briljant!','Lekker bezig!'];
+const OOPS=['Bijna! Het komt zo terug.','Geen zorgen, nu onthoud je het!','Fouten maken is leren.','Oeps. Lees de uitleg goed.','Volgende keer weet je het!'];
+
+/* ===================== Weergave ===================== */
+let V={name:'home'},cur=null;
+const app=$('#app');
+function render(){
+  stopSpeak();window.scrollTo(0,0);
+  const f={home:vHome,level:vLevel,learn:vLearn,cards:vCards,quiz:vQuiz,result:vResult}[V.name];
+  app.innerHTML=f();
+  if(V.name==='quiz'&&S.round&&S.round.queue[S.round.idx])setupQuestion();
+  if(V.name==='learn'){const c=$('.cdiv');if(c)c.outerHTML=divideHTML()}
+}
+function topbar(){
+  const st=streak();
+  return `<div class="top"><div class="logo"><span style="font-size:2rem">🦁</span><div>Bio-Safari<small>Biologie periode 1</small></div></div>
+  <div class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip fire" title="Dagen achter elkaar geoefend">🔥 ${st}</span><span class="chip coin" title="Munten">🪙 ${S.xp}</span><button class="icon" data-act="settings" aria-label="Instellingen">⚙️</button></div></div>`;
+}
+function examDays(){const d=Math.ceil((new Date('2026-10-26T00:00:00')-new Date())/86400000);return d}
+function vHome(){
+  const nm=S.name?esc(S.name):'';
+  const dd=examDays();
+  const exam=dd>0?`Nog <b>${dd} dag${dd>1?'en':''}</b> tot de toets van periode 1 (week van 26 oktober).`:dd===0?'Vandaag begint de toetsweek. Jij kunt het!':'';
+  const due=dueIds().length,seen=Object.keys(S.q).length;
+  let h=topbar();
+  const cur1=LEVELS.find(l=>unlocked(l.num)&&!lvState(l.id).passed);
+  h+=`<section class="hero"><div class="mas" aria-hidden="true">${cur1?cur1.animal:'🦉'}</div><div class="txt"><h1>${nm?`Hoi ${nm}!`:'Welkom op safari!'}</h1><p>${exam||'Haal alle levels en verzamel alle dieren.'}</p>
+   ${nm?'':`<div><input id="nm" placeholder="Hoe heet jij?" maxlength="20" autocomplete="off"> <button class="btn small orange" data-act="setname">Start</button></div>`}</div></section>`;
+  if(!storageOk)h+=`<div class="notice">Let op: in dit venster kan je voortgang niet worden onthouden. Open de app in een gewoon browservenster.</div>`;
+  if(S.round&&S.round.queue.filter(x=>Q[x.id]).length){
+    const R=S.round;const name=R.kind==='level'?LV[R.lvId].title:R.kind==='mix'?'Safari-mix':R.kind==='daily'?'Dagelijkse herhaling':'Fouten oefenen';
+    h+=`<div class="card resume row"><div class="grow"><b>Verder waar je was</b><div style="color:var(--muted)">${esc(name)}, vraag ${Math.min(R.idx+1,R.queue.length)} van ${R.queue.length}</div></div><button class="btn good" data-act="resume">Verder ▶</button></div>`;
+  }
+  h+=`<div class="card daily"><div class="em" aria-hidden="true">🧠</div><div class="grow"><b style="font-family:var(--display);font-size:1.15rem">Dagelijkse herhaling</b>
+   <div style="color:var(--muted);font-size:.95rem">${seen===0?'Speel eerst een level. Daarna herhaal je hier op het juiste moment, zodat je het echt onthoudt.':due>0?`${due} vra${due>1?'gen staan':'ag staat'} klaar om op te frissen.`:'Alles is bij. Kom later terug!'}</div></div>
+   <button class="btn ${due>0?'':'alt'}" data-act="daily" ${due>0?'':'disabled'}>Start</button></div>`;
+  h+=`<h2 class="sect">De wereldkaart</h2><div class="world">`;
+  const SH=['0px','14%','26%','14%'];
+  LEVELS.forEach((l,i)=>{
+    const st=lvState(l.id),open=unlocked(l.num);
+    const avg=Math.round(100*l.qs.reduce((a,q)=>a+mastery(q),0)/l.qs.length);
+    const isCur=cur1&&cur1.id===l.id;
+    if(i>0)h+=`<div class="dots" aria-hidden="true" style="--sh:${SH[i%4]}"></div>`;
+    h+=`<button class="node ${isCur?'cur':''}" style="--lv:${l.color};--sh:${SH[i%4]}" data-act="level" data-id="${l.id}" ${open?'':'disabled'} aria-label="Level ${l.num}: ${esc(l.title)}${open?'':' (nog op slot)'}">
+     <span class="bub" aria-hidden="true"><span class="num">${l.num}</span>${open?l.animal:'🔒'}${isCur?'<span class="flag">START</span>':''}</span>
+     <span class="lab"><b>${l.title}</b><small>${open?l.sub:'Haal level '+(l.num-1)+' om dit te openen'}</small>${st.passed?starsHTML(st.stars):open?'<small>'+avg+'% beheerst</small>':''}</span></button>`;
+  });
+  const mixOpen=allPassed();
+  h+=`<div class="dots" aria-hidden="true" style="--sh:0px"></div><button class="node boss" style="--lv:${MIX.color};--sh:0px" data-act="mix" ${mixOpen?'':'disabled'}><span class="bub" aria-hidden="true">${mixOpen?MIX.animal:'🔒'}</span>
+   <span class="lab"><b>Safari-mix 🏆</b><small>${mixOpen?'Alle onderwerpen door elkaar, 20 vragen':'Haal alle 7 levels om te ontgrendelen'}</small>${S.mix.passes?`<small>beste ${Math.round(S.mix.best*100)}%</small>`:''}</span></button></div>`;
+  h+=`<h2 class="sect">Mijn dieren</h2><div class="collection">${LEVELS.map(l=>`<span class="${lvState(l.id).passed?'':'off'}" title="${l.aname}">${l.animal}</span>`).join('')}<span class="${S.mix.passes?'':'off'}" title="${MIX.aname}">${MIX.animal}</span></div>
+  <p style="color:var(--muted);font-size:.9rem">Haal een level om het dier te verdienen. Je voortgang wordt in deze browser onthouden.</p>`;
+  return h;
+}
+function vLevel(){
+  const l=LV[V.id],st=lvState(l.id);
+  const lds=[...new Set(l.qs.map(q=>q.ld))];
+  let h=`<div style="--lv:${l.color}"><button class="btn alt small back" data-act="home">◀ Terug naar de route</button>
+  <div class="lvhead"><div class="ico" aria-hidden="true">${l.animal}</div><div class="grow"><div class="code" style="color:var(--lv);font-weight:800;font-size:.8rem;text-transform:uppercase">Level ${l.num} · onderwerp ${l.code}</div><h1 style="font-size:1.6rem">${l.title}</h1><div style="color:var(--muted)">met ${l.aname}</div></div>${st.passed?starsHTML(st.stars):''}</div>
+  <div class="actions">
+   <button class="big" data-act="learn"><span class="em">📖</span><span><b>Leerblad</b><span class="d">Lees of luister kort wat je moet weten</span></span></button>
+   <button class="big" data-act="cards"><span class="em">🃏</span><span><b>Flitskaarten</b><span class="d">Tik de kaart om te draaien en test jezelf</span></span></button>
+   <button class="big main" data-act="play"><span class="em">🎯</span><span><b>Start oefenen</b><span class="d">${Math.min(ROUND,l.qs.length)} vragen. Minimaal ${Math.ceil(Math.min(ROUND,l.qs.length)*PASS)} goed om door te gaan.</span></span></button>
+  </div>
+  <h2 class="sect">Wat beheers je al?</h2><div class="mastery">`;
+  lds.forEach(ld=>{
+    const qs=l.qs.filter(q=>q.ld===ld),m=Math.round(100*qs.reduce((a,q)=>a+mastery(q),0)/qs.length);
+    h+=`<div class="m-row"><div class="lab"><span>${LD[ld]}</span><span>${m}%</span></div><div class="bar lvbar"><i style="width:${m}%"></i></div></div>`;
+  });
+  h+=`</div><p style="color:var(--muted);font-size:.9rem;margin-top:12px">Pogingen: ${st.attempts||0} · Beste score: ${Math.round((st.best||0)*100)}%</p></div>`;
+  return h;
+}
+function vLearn(){
+  const l=LV[V.id];
+  return `<div style="--lv:${l.color}"><button class="btn alt small back" data-act="level" data-id="${l.id}">◀ Terug</button>
+  <h1 style="margin:8px 0">${l.animal} ${l.title}</h1>
+  <div class="row" style="margin:10px 0"><button class="btn small" data-act="readlearn">🔊 Lees voor</button><button class="btn small alt" data-act="stop">⏹ Stop</button></div>
+  <div class="learn" id="learntext">${l.learn}</div>
+  <div class="btns"><button class="btn" style="background:var(--lv);box-shadow:0 5px 0 color-mix(in srgb,var(--lv) 55%,#000)" data-act="play">Nu oefenen 🎯</button><button class="btn alt" data-act="cards">Eerst flitskaarten 🃏</button></div></div>`;
+}
+let deck=null;
+function vCards(){
+  const l=LV[V.id];
+  if(!deck||deck.lv!==l.id){deck={lv:l.id,q:shuffle(l.cards.map((c,i)=>i)),flip:false,known:0,total:l.cards.length}}
+  if(!deck.q.length){S.cards[l.id]=true;save();
+    return `<div style="--lv:${l.color}" class="res"><div class="big-em">🎉</div><h1>Alle kaarten geweten!</h1><p>Nu zit het al een stuk beter in je hoofd.</p><div class="btns"><button class="btn" data-act="play">Start oefenen 🎯</button><button class="btn alt" data-act="resetdeck">Kaarten nog een keer</button><button class="btn alt" data-act="level" data-id="${l.id}">Terug</button></div></div>`}
+  const c=l.cards[deck.q[0]];
+  return `<div style="--lv:${l.color}"><button class="btn alt small back" data-act="level" data-id="${l.id}">◀ Terug</button>
+  <div class="row"><b class="grow">Flitskaarten · ${deck.total-deck.q.length} van ${deck.total} geweten</b></div>
+  <div class="bar lvbar" style="margin-top:6px"><i style="width:${100*(deck.total-deck.q.length)/deck.total}%"></i></div>
+  <div class="flash"><button class="flip ${deck.flip?'back':''}" data-act="flip" aria-live="polite"><div><small>${deck.flip?'Antwoord':'Vraag · tik om te draaien'}</small>${esc(deck.flip?c[1]:c[0])}</div></button></div>
+  <div class="row" style="justify-content:center"><button class="btn small alt" data-act="saycard">🔊 Lees voor</button></div>
+  ${deck.flip?`<div class="row" style="margin-top:14px"><button class="btn alt grow" data-act="cardno">😅 Nog oefenen</button><button class="btn good grow" data-act="cardyes">✅ Wist ik</button></div>`:`<p style="text-align:center;color:var(--muted)">Zeg het antwoord eerst hardop of in je hoofd. Draai dan de kaart.</p>`}</div>`;
+}
+
+/* ---------- Vragen ---------- */
+function answerText(q){
+  if(q.t==='say')return q.ans;
+  if(q.t==='mc')return q.o[0];
+  if(q.t==='tf')return q.a?'Waar':'Niet waar';
+  if(q.t==='order')return q.items.join('  →  ');
+  if(q.t==='match')return q.pairs.map(p=>p[0]+'  =  '+p[1]).join('\n');
+  if(q.t==='sort')return q.items.map(i=>i[0]+'  →  '+q.buckets[i[1]]).join('\n');
+}
+function vQuiz(){
+  const R=S.round;
+  if(!R||!R.queue[R.idx])return '<p>Geen ronde bezig.</p>';
+  const it=R.queue[R.idx],q=Q[it.id],l=LV[q.lv];
+  const pct=Math.round(100*R.idx/R.queue.length);
+  const msg=it.again?'Probeer het nog een keer!':R.idx===0?'Succes!':'Je kunt dit!';
+  const typeTxt={say:'Spreek je antwoord in, of zeg het zelf hardop.',mc:'',tf:'Waar of niet waar?',order:'Tik de onderdelen in de goede volgorde.',match:'Tik links en dan rechts om te koppelen.',sort:'Kies bij elk onderdeel de goede groep.'}[q.t];
+  return `<div style="--lv:${l.color}">
+  <div class="qtop"><button class="icon" data-act="home" aria-label="Stoppen en later verder gaan">✕</button><div class="bar lvbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><button class="chip" data-act="auto">${S.auto?'🔊 Auto aan':'🔇 Auto uit'}</button></div>
+  <div class="mascot" id="mascot"><span class="m" aria-hidden="true">${l.animal}</span><div class="bubble" id="bubble">${msg}</div></div>
+  <article class="qcard"><div class="qmeta"><span class="tag">${LD[q.ld]}</span>${it.again?'<span class="tag again">Nog een kans</span>':''}</div>
+  ${figHTML(q)}
+  <h2 class="qtext" id="qtext">${esc(q.q)}</h2>${typeTxt?`<div style="color:var(--muted);font-weight:700;margin:-4px 0 8px;font-size:.92rem">${typeTxt}</div>`:''}
+  <div class="qtools"><button class="btn small alt" data-act="say">🔊 Lees voor</button>${SR&&(q.t==='mc'||q.t==='tf')?'<button class="btn small alt" data-act="mic" id="micb">🎤 Zeg het antwoord</button>':''}</div>
+  <div class="answers" id="ans"></div><div id="chk"></div><div class="hear" id="hear" aria-live="polite"></div></article>
+  <div id="fb" aria-live="polite"></div></div>`;
+}
+function setupQuestion(){
+  const R=S.round,it=R.queue[R.idx],q=Q[it.id];
+  cur={q,it,done:false,st:{}};
+  const A=$('#ans');
+  if(q.t==='mc'){cur.opts=shuffle(q.o.map((t,i)=>({t,ok:i===0})));
+    A.innerHTML=cur.opts.map((o,i)=>`<button class="opt" data-act="mc" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o.t)}</span></button>`).join('')}
+  if(q.t==='tf'){A.innerHTML=`<div class="tfrow"><button class="opt" data-act="tf" data-v="1">👍 Waar</button><button class="opt" data-act="tf" data-v="0">👎 Niet waar</button></div>`}
+  if(q.t==='order'){let p=q.items.map((_,i)=>i),t=0;do{p=shuffle(p);t++}while(t<9&&p.every((v,i)=>v===i));cur.st={pool:p,slots:[]};drawOrder()}
+  if(q.t==='match'){let r=q.pairs.map((_,i)=>i),t=0;do{r=shuffle(r);t++}while(t<9&&r.every((v,i)=>v===i));cur.st={right:r,pair:{},sel:null};drawMatch()}
+  if(q.t==='sort'){cur.st={ch:q.items.map(()=>-1)};drawSort()}
+  if(q.t==='say'){drawSay()}
+  if(S.auto)speakQuestion();
+}
+function speakQuestion(){
+  const q=cur.q;let t=q.q;
+  if(q.t==='mc')t+='. '+cur.opts.map((o,i)=>'Antwoord '+'ABCD'[i]+': '+o.t).join('. ');
+  if(q.t==='tf')t+=' Waar of niet waar?';
+  speak(t);
+}
+function drawSay(){
+  $('#ans').innerHTML=`<div class="saybox">${SR?'<button class="btn" data-act="saymic" id="saymic">🎤 Zeg het antwoord</button>':''}<button class="btn ${SR?'alt':''}" data-act="sayreveal">${SR?'Ik zeg het zelf, laat het antwoord zien':'👀 Laat het antwoord zien'}</button><div class="sayhint">Zeg het hardop, ook als niemand meeluistert. Zo onthoud je het veel beter.</div></div>`;
+  $('#chk').innerHTML='';
+}
+function saySelf(){
+  $('#ans').innerHTML=`<div class="sayans">${esc(cur.q.ans)}</div><div class="row"><button class="btn good grow" data-act="sayyes">✅ Dat had ik goed</button><button class="btn alt grow" data-act="sayno">❌ Nog niet</button></div>`;
+}
+function listenSay(){
+  const hear=$('#hear'),b=$('#saymic');if(!SR||cur.done)return;
+  if(rec){try{rec.stop()}catch(e){}rec=null;return}
+  stopSpeak();
+  try{rec=new SR();rec.lang='nl-NL';rec.interimResults=false;rec.maxAlternatives=3;rec.continuous=false;
+    if(b)b.textContent='🎤 Ik luister… (tik om te stoppen)';
+    rec.onresult=e=>{
+      const alts=[...e.results[0]].map(a=>norm(a.transcript));hear.textContent='Ik hoorde: “'+e.results[0][0].transcript+'”';
+      const q=cur.q,need=q.min||q.keys.length;
+      const matched=Math.max(...alts.map(t=>q.keys.filter(g=>g.some(k=>t.includes(norm(k)))).length));
+      if(matched>=need){answered(true,e.results[0][0].transcript)}
+      else{$('#ans').innerHTML=`<div class="sayans">${esc(q.ans)}</div><div style="font-weight:700;margin-bottom:8px">Ik hoorde ${matched} van de ${q.keys.length} onderdelen. Klopt dat niet? Dan mag je het zelf beoordelen.</div><div class="row"><button class="btn good grow" data-act="sayyes">✅ Dat had ik toch goed</button><button class="btn alt grow" data-act="sayno">❌ Nog niet</button></div>`}
+    };
+    rec.onerror=e=>{hear.textContent=SRERR[e.error]||'Dat lukte niet. Je kunt het antwoord ook zelf laten zien.'};
+    rec.onend=()=>{rec=null;const bb=$('#saymic');if(bb)bb.textContent='🎤 Zeg het antwoord'};
+    rec.start();
+  }catch(e){hear.textContent='Spraakherkenning start niet. Gebruik de andere knop.';rec=null}
+}
+function drawOrder(){
+  const q=cur.q,s=cur.st;
+  const slots=q.items.map((_,i)=>{
+    const v=s.slots[i];
+    if(v===undefined)return `<div class="slot"><span class="n">${i+1}</span><span style="color:var(--muted)">…</span></div>`;
+    let cls='slot fill';if(cur.done)cls+=v===i?' ok':' no';
+    return `<button class="${cls}" data-act="unslot" data-i="${i}" ${cur.done?'disabled':''}><span class="n">${i+1}</span>${esc(q.items[v])}</button>`}).join('');
+  const pool=s.pool.filter(v=>!s.slots.includes(v)).map(v=>`<button class="chipb" data-act="slot" data-v="${v}">${esc(q.items[v])}</button>`).join('');
+  $('#ans').innerHTML=`<div class="slots">${slots}</div>${cur.done?'':`<div class="pool">${pool}</div>`}`;
+  $('#chk').innerHTML=cur.done?'':`<div class="btns"><button class="btn" data-act="checkorder" ${s.slots.length===q.items.length?'':'disabled'}>Controleer</button></div>`;
+}
+function drawMatch(){
+  const q=cur.q,s=cur.st;
+  const usedR=Object.values(s.pair);
+  const L=q.pairs.map((p,i)=>{
+    const paired=s.pair[i]!==undefined;let cls='mbtn c'+i+(s.sel===i?' sel':'');
+    if(cur.done)cls+=s.pair[i]===i?' ok':' no';
+    return `<button class="${cls}" data-act="mleft" data-i="${i}" ${cur.done?'disabled':''}><span class="dot" style="${paired?'':'background:transparent'}"></span>${esc(p[0])}</button>`}).join('');
+  const Rr=s.right.map(ri=>{
+    const owner=Object.keys(s.pair).find(k=>s.pair[k]===ri);let cls='mbtn'+(owner!==undefined?' c'+owner:'');
+    if(cur.done&&owner!==undefined)cls+=Number(owner)===ri?' ok':' no';
+    return `<button class="${cls}" data-act="mright" data-i="${ri}" ${cur.done?'disabled':''}><span class="dot"></span>${esc(q.pairs[ri][1])}</button>`}).join('');
+  $('#ans').innerHTML=`<div class="match"><div style="display:grid;gap:8px">${L}</div><div style="display:grid;gap:8px">${Rr}</div></div>`;
+  $('#chk').innerHTML=cur.done?'':`<div class="btns"><button class="btn" data-act="checkmatch" ${usedR.length===q.pairs.length?'':'disabled'}>Controleer</button></div>`;
+}
+function drawSort(){
+  const q=cur.q,s=cur.st;
+  $('#ans').innerHTML=q.items.map((it,i)=>{
+    let cls='srow';if(cur.done)cls+=s.ch[i]===it[1]?' ok':' no';
+    return `<div class="${cls}"><div class="lab">${esc(it[0])}</div><div class="bk">${q.buckets.map((b,bi)=>`<button class="bkb ${s.ch[i]===bi?'pick':''}" data-act="sortpick" data-i="${i}" data-b="${bi}" ${cur.done?'disabled':''}>${esc(b)}</button>`).join('')}</div></div>`}).join('');
+  $('#chk').innerHTML=cur.done?'':`<div class="btns"><button class="btn" data-act="checksort" ${s.ch.every(x=>x>=0)?'':'disabled'}>Controleer</button></div>`;
+}
+function answered(ok,given){
+  if(cur.done)return;cur.done=true;
+  const R=S.round,it=cur.it,q=cur.q;
+  if(!it.again){R.first[q.id]=ok;R.log.push({id:q.id,ok,given:given||''});updateStat(q.id,ok,false);if(!ok)R.queue.push({id:q.id,again:1});S.xp+=ok?10:2}
+  else{updateStat(q.id,ok,true);if(ok)S.xp+=5;else if(it.again<2)R.queue.push({id:q.id,again:2})}
+  save();
+  ok?sfx.ok():sfx.bad();
+  if(ok){const cp=document.createElement('div');cp.className='coinpop';cp.textContent='+'+(it.again?5:10)+' 🪙';const qc=$('.qcard');if(qc){qc.appendChild(cp);setTimeout(()=>cp.remove(),1200)}}
+  const m=$('#mascot');m.className='mascot '+(ok?'cheer':'oops');$('#bubble').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:OOPS[Math.floor(Math.random()*OOPS.length)];
+  const last=R.idx>=R.queue.length-1;
+  const corr=ok?'':`<div class="corr">Het juiste antwoord:<br>${esc(answerText(q)).replace(/\n/g,'<br>')}</div>`;
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Goed zo! ✅':'Nog niet helemaal ❌'}</h3>${corr}<div>${esc(q.e)}</div>
+   <div class="row"><button class="btn small alt" data-act="sayexp">🔊 Uitleg</button><button class="btn grow ${ok?'good':''}" data-act="next" id="nextb">${last?'Klaar ▶':'Volgende ▶'}</button></div></div>`;
+  $('#chk').innerHTML='';
+  const nb=$('#nextb');if(nb){nb.scrollIntoView({block:'nearest',behavior:'smooth'});nb.focus({preventScroll:true})}
+  if(S.auto)speak((ok?'Goed zo. ':'Het juiste antwoord is: '+(q.t==='mc'||q.t==='tf'?answerText(q)+'. ':''))+q.e);
+}
+function next(){
+  const R=S.round;R.idx++;save();
+  if(R.idx>=R.queue.length)finishRound();else render();
+}
+
+/* ---------- Resultaat ---------- */
+function vResult(){
+  const r=S.last;if(!r)return '<p>Geen resultaat.</p>';
+  const pct=Math.round(r.pct*100);const isLv=r.kind==='level';const l=isLv?LV[r.lvId]:null;
+  const col=isLv?l.color:MIX.color;
+  const wrong=r.log.filter(x=>!x.ok);
+  const byLd={};r.log.forEach(x=>{const ld=Q[x.id].ld;(byLd[ld]=byLd[ld]||{n:0,g:0});byLd[ld].n++;if(x.ok)byLd[ld].g++});
+  const title=r.kind==='level'||r.kind==='mix'?(r.passed?(r.newlyPassed?'Level gehaald!':'Gehaald!'):'Bijna er!'):'Goed geoefend!';
+  const em=r.passed?(isLv?l.animal:MIX.animal):r.pct>=.5?'💪':'🌱';
+  const need=Math.ceil(r.total*PASS);
+  let sub='';
+  if(r.kind==='level'||r.kind==='mix')sub=r.passed?`Je hebt ${r.good} van de ${r.total} goed. ${isLv&&r.newlyPassed?`Je krijgt ${l.aname} in je verzameling!`:''}`:`Je hebt ${r.good} van de ${r.total} goed. Je hebt er ${need} nodig. Bekijk je fouten en probeer het nog een keer.`;
+  else sub=`${r.good} van de ${r.total} goed bij de eerste poging.`;
+  let h=`<div class="res" style="--lv:${col}"><div class="big-em" aria-hidden="true">${em}</div><h1>${title}</h1><div class="score">${r.good} / ${r.total}</div>
+  ${(r.kind==='level')?starsHTML(starsFor(r.pct)):''}<p>${sub}</p>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="btn small alt" data-act="sayres">🔊 Lees voor</button></div>
+  <h2 class="sect" style="text-align:left">Wat ging goed en wat nog niet?</h2><div class="ldlist">`;
+  Object.keys(byLd).forEach(ld=>{const b=byLd[ld],p=b.g/b.n;h+=`<div class="ld ${p<PASS?'low':''}"><span>${p>=PASS?'✅':'⚠️'}</span><span>${LD[ld]}</span><span>${b.g}/${b.n}</span></div>`});
+  h+='</div>';
+  if(wrong.length){
+    h+=`<h2 class="sect" style="text-align:left">Dit moet je nog even leren</h2>`;
+    wrong.forEach(x=>{const q=Q[x.id];h+=`<details class="miss" open><summary>${esc(q.q)}</summary><div class="ans">${esc(answerText(q)).replace(/\n/g,'<br>')}</div><div style="margin-top:6px">${esc(q.e)}</div></details>`});
+  }else h+=`<div class="card" style="margin:12px 0">Alles in één keer goed! 🎉</div>`;
+  h+=`<div class="btns">`;
+  if(wrong.length)h+=`<button class="btn" data-act="redo">🔁 Oefen mijn fouten opnieuw</button>`;
+  if(isLv&&r.passed&&LV[r.lvId].num<LEVELS.length)h+=`<button class="btn good" data-act="nextlevel">Volgend level ➜</button>`;
+  if(isLv&&r.passed&&LV[r.lvId].num===LEVELS.length)h+=`<button class="btn good" data-act="home">Naar de Safari-mix 🦉</button>`;
+  if(r.kind==='level')h+=`<button class="btn ${r.passed?'alt':''}" data-act="again" data-id="${r.lvId}">🎲 Nieuwe ronde</button>`;
+  if(r.kind==='mix')h+=`<button class="btn alt" data-act="mix">🎲 Nieuwe mix</button>`;
+  if(r.kind==='level'&&!r.passed)h+=`<button class="btn alt" data-act="learnfrom" data-id="${r.lvId}">📖 Lees het leerblad nog even</button>`;
+  h+=`<button class="btn alt" data-act="home">🏠 Terug naar de route</button></div></div>`;
+  return h;
+}
+
+/* ---------- Instellingen ---------- */
+function openSettings(confirmReset){
+  const m=$('#modal');
+  m.innerHTML=`<div class="modal" data-act="closemodal"><div class="box" role="dialog" aria-label="Instellingen" data-stop="1">
+  <h2 style="margin-bottom:6px">Instellingen</h2>
+  <div class="switch"><span>🔊 Vragen automatisch voorlezen</span><button class="tog ${S.auto?'on':''}" data-act="tauto" role="switch" aria-checked="${S.auto}" aria-label="Automatisch voorlezen"></button></div>
+  <div class="switch"><span>🎵 Geluidjes</span><button class="tog ${S.sound?'on':''}" data-act="tsound" role="switch" aria-checked="${S.sound}" aria-label="Geluidjes"></button></div>
+  <div class="switch"><span>👤 Naam: ${esc(S.name||'nog niet ingevuld')}</span><button class="btn small alt" data-act="chname">Wijzig</button></div>
+  ${TTS&&nlVoices.length?`<div class="switch" style="flex-wrap:wrap"><span>🗣️ Stem</span><select id="vsel" aria-label="Kies een stem">${nlVoices.map(v=>`<option value="${esc(v.name)}" ${voice&&v.name===voice.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select><button class="btn small alt" data-act="testvoice">▶ Test</button></div><p style="color:var(--muted);font-size:.85rem;margin:6px 0">Tip: stemmen met Premium, Enhanced, Online of Google in de naam klinken het best.</p>`:''}
+  ${SR?'':'<p style="color:var(--muted);font-size:.9rem">Spreken wordt niet ondersteund in deze browser. Gebruik Chrome of Edge om antwoorden in te spreken.</p>'}
+  ${TTS?'':'<p style="color:var(--muted);font-size:.9rem">Voorlezen wordt niet ondersteund in deze browser.</p>'}
+  <div style="margin-top:12px">${confirmReset?`<p><b>Weet je het zeker?</b> Al je sterren, dieren en voortgang verdwijnen.</p><div class="row"><button class="btn small" style="background:var(--bad)" data-act="doreset">Ja, wis alles</button><button class="btn small alt" data-act="settings">Nee</button></div>`:`<button class="btn small alt" data-act="reset">Voortgang wissen</button>`}</div>
+  <div class="btns"><button class="btn" data-act="closemodal">Klaar</button></div></div></div>`;
+}
+
+/* ---------- Spraakinvoer ---------- */
+const NUMW={'4':'vier','5':'vijf','6':'zes','7':'zeven','8':'acht','9':'negen','12':'twaalf','14':'veertien','16':'zestien','23':'drieentwintig','46':'zesenveertig','49':'negenenveertig','64':'vierenzestig','92':'tweeennegentig','128':'honderdachtentwintig'};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+function matchSpoken(trans,opts){
+  const t=norm(trans);const L=t.match(/^(antwoord )?([abcd])$/);if(L){const i='abcd'.indexOf(L[2]);if(opts[i])return i}
+  let best=-1,bs=0,second=0;
+  opts.forEach((o,i)=>{const n=norm(o);let sc=0;
+    if(n&&t.includes(n))sc=1;
+    else if(NUMW[n]&&t.includes(NUMW[n]))sc=1;
+    else{const w=n.split(' ').filter(x=>x.length>2);if(w.length){sc=w.filter(x=>t.includes(x)).length/w.length}}
+    if(sc>bs){second=bs;bs=sc;best=i}else if(sc>second)second=sc});
+  return bs>=.6&&bs>second?best:-1;
+}
+let rec=null;
+const SRERR={'not-allowed':'De microfoon staat uit in deze weergave. Gebruik de knoppen, of open de losse versie in Chrome en sta de microfoon toe.','service-not-allowed':'Spraakherkenning is hier niet beschikbaar. Gebruik de knoppen.','no-speech':'Ik hoorde niets. Probeer het nog eens.','network':'Spraakherkenning heeft internet nodig.','audio-capture':'Geen microfoon gevonden.'};
+function listen(){
+  const b=$('#micb'),hear=$('#hear');if(!SR||cur.done)return;
+  if(rec){try{rec.stop()}catch(e){}rec=null;return}
+  stopSpeak();
+  try{rec=new SR();rec.lang='nl-NL';rec.interimResults=false;rec.maxAlternatives=3;
+    b.textContent='🎤 Ik luister… (tik om te stoppen)';
+    rec.onresult=e=>{
+      const alts=[...e.results[0]].map(a=>a.transcript);hear.textContent='Ik hoorde: “'+alts[0]+'”';
+      const q=cur.q;
+      if(q.t==='tf'){const t=norm(alts.join(' '));const neg=/(niet waar|onwaar|fout|nee|klopt niet)/.test(t),pos=/(waar|klopt|ja |^ja$|goed)/.test(t);
+        if(neg){tfAnswer(false)}else if(pos){tfAnswer(true)}else hear.textContent+=' (dat is geen antwoord, zeg “waar” of “niet waar”)'}
+      else{let idx=-1;for(const a of alts){idx=matchSpoken(a,cur.opts.map(o=>o.t));if(idx>=0)break}
+        if(idx>=0)mcAnswer(idx);else hear.textContent+=' (dat past op geen enkel antwoord, probeer het nog eens of tik)'}
+    };
+    rec.onerror=e=>{hear.textContent=SRERR[e.error]||'Dat lukte niet. Gebruik de knoppen.'};
+    rec.onend=()=>{rec=null;const bb=$('#micb');if(bb)bb.textContent='🎤 Zeg het antwoord'};
+    rec.start();
+  }catch(e){hear.textContent='Spraakherkenning start niet. Gebruik de knoppen.';rec=null}
+}
+function mcAnswer(i){
+  if(cur.done)return;const o=cur.opts[i];
+  document.querySelectorAll('#ans .opt').forEach((b,bi)=>{b.disabled=true;if(cur.opts[bi].ok)b.classList.add('ok');else if(bi===i)b.classList.add('no');else b.classList.add('dim')});
+  answered(o.ok,o.t);
+}
+function tfAnswer(v){
+  if(cur.done)return;const ok=v===cur.q.a;
+  document.querySelectorAll('#ans .opt').forEach(b=>{const bv=b.dataset.v==='1';b.disabled=true;if(bv===cur.q.a)b.classList.add('ok');else if(bv===v)b.classList.add('no');else b.classList.add('dim')});
+  answered(ok,v?'Waar':'Niet waar');
+}
+
+/* ---------- Klik-afhandeling ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  if(t.classList.contains('modal')&&e.target!==t)return;
+  const a=t.dataset.act,id=t.dataset.id;
+  const go=(name,extra)=>{V=Object.assign({name},extra||{});render()};
+  switch(a){
+    case 'home':go('home');break;
+    case 'level':go('level',{id:id||V.id});break;
+    case 'learn':go('learn',{id:V.id});break;
+    case 'learnfrom':go('learn',{id});break;
+    case 'cards':deck=null;go('cards',{id:V.id});break;
+    case 'resetdeck':deck=null;render();break;
+    case 'flip':deck.flip=!deck.flip;render();break;
+    case 'cardyes':deck.q.shift();deck.flip=false;render();break;
+    case 'cardno':deck.q.push(deck.q.shift());deck.flip=false;render();break;
+    case 'saycard':{const l=LV[V.id],c=l.cards[deck.q[0]];speak(deck.flip?c[1]:c[0]);break}
+    case 'play':startRound('level',V.id);break;
+    case 'again':startRound('level',id);break;
+    case 'mix':startRound('mix');break;
+    case 'daily':startRound('daily');break;
+    case 'redo':startRound('redo',S.last.lvId,S.last.log.filter(x=>!x.ok).map(x=>x.id));break;
+    case 'nextlevel':go('level',{id:LEVELS[LV[S.last.lvId].num].id});break;
+    case 'resume':go('quiz');break;
+    case 'readlearn':speak($('#learntext').innerText);break;
+    case 'stop':stopSpeak();break;
+    case 'say':speakQuestion();break;
+    case 'sayexp':speak((cur.q.t==='mc'||cur.q.t==='tf'?'Het juiste antwoord is: '+answerText(cur.q)+'. ':'')+cur.q.e);break;
+    case 'sayres':{const r=S.last;speak('Je had '+r.good+' van de '+r.total+' goed. '+(r.log.filter(x=>!x.ok).map(x=>Q[x.id].e).join(' ')));break}
+    case 'mic':listen();break;
+    case 'saymic':listenSay();break;
+    case 'sayreveal':saySelf();break;
+    case 'sayyes':answered(true,'zelf beoordeeld');break;
+    case 'sayno':answered(false,'zelf beoordeeld');break;
+    case 'testvoice':speak('Hoi! Ik ben je stem voor Bio-Safari. De celkern is het regelcentrum van de cel.');break;
+    case 'auto':S.auto=!S.auto;save();t.textContent=S.auto?'🔊 Auto aan':'🔇 Auto uit';if(S.auto)speakQuestion();else stopSpeak();break;
+    case 'mc':mcAnswer(+t.dataset.i);break;
+    case 'tf':tfAnswer(t.dataset.v==='1');break;
+    case 'next':next();break;
+    case 'slot':{const s=cur.st;if(!cur.done){s.slots.push(+t.dataset.v);drawOrder()}break}
+    case 'unslot':{const s=cur.st;if(!cur.done){s.slots.splice(+t.dataset.i,1);drawOrder()}break}
+    case 'checkorder':{const s=cur.st;const ok=s.slots.every((v,i)=>v===i);cur.done=true;drawOrder();cur.done=false;answered(ok,'');break}
+    case 'mleft':{const s=cur.st,i=+t.dataset.i;if(s.pair[i]!==undefined){delete s.pair[i]}else s.sel=s.sel===i?null:i;drawMatch();break}
+    case 'mright':{const s=cur.st,ri=+t.dataset.i;const owner=Object.keys(s.pair).find(k=>s.pair[k]===ri);
+      if(owner!==undefined){delete s.pair[owner]}else if(s.sel!==null){s.pair[s.sel]=ri;s.sel=null}drawMatch();break}
+    case 'checkmatch':{const s=cur.st,q=cur.q;const ok=q.pairs.every((_,i)=>s.pair[i]===i);cur.done=true;drawMatch();cur.done=false;answered(ok,'');break}
+    case 'sortpick':{if(!cur.done){cur.st.ch[+t.dataset.i]=+t.dataset.b;drawSort()}break}
+    case 'checksort':{const s=cur.st,q=cur.q;const ok=q.items.every((it,i)=>s.ch[i]===it[1]);cur.done=true;drawSort();cur.done=false;answered(ok,'');break}
+    case 'settings':openSettings(false);break;
+    case 'reset':openSettings(true);break;
+    case 'doreset':S=defaults();save();$('#modal').innerHTML='';V={name:'home'};render();break;
+    case 'closemodal':$('#modal').innerHTML='';break;
+    case 'tauto':S.auto=!S.auto;save();openSettings(false);break;
+    case 'tsound':S.sound=!S.sound;save();openSettings(false);if(S.sound)sfx.ok();break;
+    case 'chname':S.name='';save();$('#modal').innerHTML='';V={name:'home'};render();break;
+    case 'setname':{const v=($('#nm').value||'').trim();if(v){S.name=v.slice(0,20);save();render()}break}
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='vsel'){S.voice=e.target.value;save();pickVoice();speak('Hoi! Zo klink ik. De celkern is het regelcentrum van de cel.')}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='nm'){const v=e.target.value.trim();if(v){S.name=v.slice(0,20);save();render()}}
+  if(V.name==='quiz'&&cur&&!cur.done&&!e.target.closest('input')){
+    if(cur.q.t==='mc'&&'1234'.includes(e.key)&&cur.opts[+e.key-1])mcAnswer(+e.key-1);
+    if(cur.q.t==='tf'&&(e.key==='1'||e.key==='2'))tfAnswer(e.key==='1');
+  }
+  if(e.key==='Escape')$('#modal').innerHTML='';
+});
+render();
+</script></body></html>
