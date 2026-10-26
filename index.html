@@ -931,20 +931,28 @@ function drawOpen(){
   <div class="row"><button class="btn grow" data-act="opencheck">Controleer ✔️</button>${SR&&!sp?'<button class="btn alt" data-act="omic" id="omic">🎤 Inspreken</button>':''}<button class="btn alt small" data-act="openskip">Weet ik niet</button></div></div>`;
   $('#chk').innerHTML='';
 }
+const DICT='Tip: lukt inspreken hier niet? Tik in het typvak en gebruik de microfoon op je toetsenbord (telefoon) of dubbel op de fn-toets (Mac).';
+function askMicPermission(hear){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){hear.textContent=DICT;return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{s.getTracks().forEach(t=>t.stop());hear.textContent='Microfoon staat nu aan. Tik nog een keer op de microfoonknop.'}).catch(()=>{hear.textContent='De microfoon is geblokkeerd. Sta hem toe via het slotje in de adresbalk, of open de losse versie in Chrome. '+DICT})
+}
 function openMic(){
-  const hear=$('#hear'),b=$('#omic'),ta=$('#ot');if(!SR||!ta)return;
+  const hear=$('#hear'),b=$('#omic'),ta=$('#ot');if(!ta)return;
+  if(!SR){hear.textContent='Deze browser kan niet luisteren. '+DICT;return}
   if(rec){try{rec.stop()}catch(e){}return}
-  stopSpeak();let heard=[];const auto=V.name==='quiz'&&cur&&cur.it.mode==='speak';
-  const lab=b.textContent;
-  try{rec=new SR();rec.lang='nl-NL';rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=true;
-    b.textContent='⏹ Ik luister… tik als je klaar bent';b.classList.add('on');
-    rec.onresult=e=>{heard=[];for(let i=0;i<e.results.length;i++)heard.push(e.results[i][0].transcript.trim())};
-    rec.onerror=e=>{hear.textContent=SRERR[e.error]||'Dat lukte niet. Typ je antwoord.'};
-    rec.onend=()=>{rec=null;const bb=$('#omic'),t2=$('#ot');if(bb){bb.textContent=lab;bb.classList.remove('on')}
-      if(heard.length&&t2){const txt=heard.join(' ');t2.value=(t2.value?t2.value+' ':'')+txt;hear.textContent='Ik hoorde: “'+txt+'”. Klopt het niet? Pas het aan.';
-        if(V.name==='toets'){saveAns()}else if(auto&&cur&&!cur.done)openCheck()}};
+  stopSpeak();
+  const auto=V.name==='quiz'&&cur&&cur.it.mode==='speak';
+  const lab=b.textContent,base=ta.value?ta.value.trim()+' ':'';let heard='',err='';
+  try{rec=new SR();rec.lang='nl-NL';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+    b.textContent='⏹ Ik luister… tik om te stoppen';b.classList.add('on');hear.textContent='Praat maar, ik luister…';
+    rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';heard=t.trim();ta.value=base+heard;if(V.name==='toets')saveAns()};
+    rec.onerror=e=>{err=e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed')askMicPermission(hear);else if(e.error!=='aborted')hear.textContent=(SRERR[e.error]||'Dat lukte niet.')+' '+DICT};
+    rec.onend=()=>{rec=null;const bb=$('#omic');if(bb){bb.textContent=lab;bb.classList.remove('on')}
+      if(heard){hear.textContent='Ik hoorde: “'+heard+'”. Klopt het niet? Pas het aan. Wil je meer zeggen? Tik nog een keer op de microfoon.';
+        if(V.name==='quiz'&&auto&&cur&&!cur.done)openCheck()}
+      else if(!err)hear.textContent='Ik hoorde niets. Tik op de microfoon en praat meteen. '+DICT};
     rec.start();
-  }catch(e){hear.textContent='Spraakherkenning start niet. Typ je antwoord.';rec=null}
+  }catch(e){rec=null;hear.textContent='Spraakherkenning start niet. '+DICT}
 }
 function openCheck(){
   if(!cur||cur.done)return;const ta=$('#ot');const g=(ta?ta.value:'').trim();
@@ -974,7 +982,7 @@ function vToets(){
   <article class="qcard"><div class="qmeta"><span class="tag">${LD[q.ld]}</span></div>${figHTML(q)}
   <h2 class="qtext">${esc(q.q)}</h2>
   <div class="openbox"><textarea id="ot" rows="3" placeholder="Typ je antwoord…" autocomplete="off" spellcheck="false" aria-label="Jouw antwoord">${esc(T.ans[q.id]||'')}</textarea>
-  <div class="row">${SR?'<button class="btn alt" data-act="omic" id="omic">🎤 Inspreken</button>':''}<button class="btn small alt" data-act="tsay">🔊 Lees voor</button></div></div><div class="hear" id="hear" aria-live="polite"></div>
+  <div class="row">${SR?'<button class="btn alt" data-act="omic" id="omic">🎤 Inspreken</button>':''}<button class="btn small alt" data-act="tsay">🔊 Lees voor</button></div></div><div class="hear" id="hear" aria-live="polite"></div><div style="color:var(--muted);font-size:.85rem;margin-top:6px">${DICT}</div>
   <div class="row" style="margin-top:12px">${T.idx>0?'<button class="btn alt" data-act="tprev">◀ Vorige</button>':''}<button class="btn grow ${last?'orange':''}" data-act="tnext">${last?'Klaar, samen nakijken ▶':'Volgende ▶'}</button></div></article></div>`;
 }
 function vNakijk(){
@@ -1272,7 +1280,7 @@ const OOPS=['Bijna! Het komt zo terug.','Geen zorgen, nu onthoud je het!','Foute
 let V={name:'home'},cur=null;
 const app=$('#app');
 function render(){
-  stopSpeak();window.scrollTo(0,0);
+  stopSpeak();if(typeof rec!=='undefined'&&rec){try{rec.abort()}catch(e){}rec=null}window.scrollTo(0,0);
   const f={home:vHome,level:vLevel,learn:vLearn,cards:vCards,quiz:vQuiz,result:vResult,toets:vToets,nakijk:vNakijk,toetsres:vToetsRes}[V.name];
   app.innerHTML=f();
   if(V.name==='quiz'&&S.round&&S.round.queue[S.round.idx])setupQuestion();
