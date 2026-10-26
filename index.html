@@ -277,8 +277,36 @@ select{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--li
   .lv .meta .pct{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}}
+
+.openbox{display:grid;gap:10px}
+.openbox textarea{font:inherit;font-weight:700;font-size:1.05rem;width:100%;min-height:84px;resize:vertical;border-radius:16px;border:3px solid var(--line);padding:12px 14px;background:var(--card);color:var(--ink)}
+.openbox textarea:focus{outline:none;border-color:var(--sky)}
+.openbox .mic{font-size:1.2rem;padding:16px 20px}
+.openbox .mic.on{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.given{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:8px;white-space:pre-wrap}
+.given small,.sayans small{display:block;color:var(--muted);font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tnav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.tnav button{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--display);font-weight:800;cursor:pointer}
+.tnav button.has{background:var(--sky);border-color:var(--sky-d);color:#fff}
+.tnav button.now{outline:3px solid var(--accent)}
+.tnav button.good{background:var(--primary);border-color:var(--primary);color:#fff}
+.tnav button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.tcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.tcard{display:grid;gap:4px;text-align:left;border:3px solid var(--line);border-radius:20px;padding:12px 14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 5px 0 var(--line)}
+.tcard b{font-family:var(--display);font-size:1.1rem}
+.tcard small{color:var(--muted);font-weight:700}
+.tcard:disabled{opacity:.55;cursor:not-allowed}
+.tcard.prog{border-color:var(--accent)}
+.hbtn{display:flex;gap:14px;align-items:center;margin-top:12px;background:linear-gradient(180deg,#fff,#fff6e0)}
+.hbtn .em{font-size:2.4rem}
+.suggest{outline:4px solid color-mix(in srgb,var(--accent) 70%,transparent)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.judge .btn.no{background:var(--bad);box-shadow:0 5px 0 color-mix(in srgb,var(--bad) 60%,#000)}
+@media (max-width:480px){.tcards{grid-template-columns:1fr}}
 </style>
-</head><body><div class="app"><div id="app"></div></div><div id="modal"></div><div id="rain" aria-hidden="true"></div><script>
+</head><body>
+<div class="app"><div id="app"></div></div><div id="modal"></div><div id="rain" aria-hidden="true"></div><script>
 /* ===== Vragenbank Bio-Safari (periode 1, thema 1 en 2) ===== */
 const mc=(ld,q,ok,bad,e,x={})=>({t:'mc',ld,q,o:[ok,...bad],e,...x});
 const tf=(ld,q,a,e,x={})=>({t:'tf',ld,q,a,e,...x});
@@ -722,6 +750,297 @@ L('l7').qs.push(
  say('2.5','Noem de stappen van de celdeling in de goede volgorde.','Kopie van de chromosomen, kerndeling, celdeling en plasmagroei.',[['kopie','kopi'],['kerndeling'],['celdeling'],['plasmagroei','plasma groei']],'KKCP: Kopie, Kerndeling, Celdeling, Plasmagroei.',{pic:'🗣️',min:3}),
  say('2.5','Wat is plasmagroei?','De dochtercellen groeien doordat het cytoplasma toeneemt.',[['cytoplasma','plasma'],['groei','groter','toe']],'Plasmagroei: de dochtercellen worden groter doordat het cytoplasma toeneemt.',{pic:'🗣️',min:2})
 );
+/* ===== Open vragen (herhalen en oefentoetsen). Geen meerkeuze. ===== */
+const OPENQ=[];
+const op=(lv,ld,q,ans,keys,x={})=>{OPENQ.push({t:'open',lv,ld,q,ans,keys,e:x.e||'',...x})};
+const AB=['adem'],VO=['voed','eten'],UI=['uitscheid'],WA=['waarnem'],BE=['beweg'],VP=['voortplant'],GR=['groei'];
+
+/* ---- Level 1: levenskenmerken ---- */
+op('l1','1.1.1','Wat is een organisme?','Een levend wezen. Het heeft levenskenmerken.',[['levend','leeft','leven','levenskenmerk']]);
+op('l1','1.1.2','Noem de zeven levenskenmerken.','Ademhalen, voeden, uitscheiden, waarnemen, bewegen, voortplanten en groeien.',[AB,VO,UI,WA,BE,VP,GR],{min:6});
+op('l1','1.1.2','Noem de drie levenskenmerken die te maken hebben met stoffen opnemen en afgeven.','Ademhalen, voeden en uitscheiden.',[AB,VO,UI]);
+op('l1','1.1.2','Noem de twee levenskenmerken die te maken hebben met reageren op de omgeving.','Waarnemen en bewegen.',[WA,BE]);
+op('l1','1.1.2','Noem de twee levenskenmerken die te maken hebben met voortbestaan.','Voortplanten en groeien.',[VP,GR]);
+op('l1','1.1.3','Wat is het verschil tussen dood en levenloos?','Dood heeft ooit geleefd. Levenloos heeft nooit geleefd.',[['geleefd','leefde','geleef'],['nooit']],{pic:'🪰🪨'});
+op('l1','1.1.3','Is een steen levend, dood of levenloos?','Levenloos.',[['levenloos']],{pic:'🪨'});
+op('l1','1.1.3','Is een afgevallen herfstblad levend, dood of levenloos?','Dood: het blad heeft geleefd, maar vertoont geen levenskenmerken meer.',[['dood']],{pic:'🍂'});
+op('l1','1.1.2','Een konijn ziet een vos en rent zijn hol in. Welke twee levenskenmerken zie je?','Waarnemen en bewegen.',[['waarnem','zien','ziet','kijk'],['beweg','rent','rennen','vlucht']],{pic:'🐇'});
+op('l1','1.1.2','Een plant geeft zuurstof af. Bij welk levenskenmerk hoort dat?','Uitscheiden.',[UI],{pic:'🌿'});
+op('l1','1.1.2','Een walnoot is een zaad waaruit een nieuwe boom groeit. Welk levenskenmerk is dat?','Voortplanten.',[VP],{pic:'🌰'});
+op('l1','1.1.2','Noem de vijf manieren waarop je iets kunt waarnemen.','Zien, horen, voelen, ruiken en proeven.',[['zien','kijken','ogen','oog'],['horen','oor','oren'],['voelen','voel'],['ruiken','ruik','neus'],['proeven','proef','tong']],{min:4});
+op('l1','1.1.1','Waarom is een personage in een computergame geen organisme?','Het heeft geen eigen levenskenmerken. Een mens of programma bestuurt het.',[['bestuur','programma','speler','computer','levenskenmerken','levenskenmerk']],{pic:'🎮'});
+op('l1','1.1.3','Wat gebeurt er met de levenskenmerken als een organisme doodgaat?','Het heeft geen levenskenmerken meer.',[['geen','niet meer','stopt','verdwijn','weg']],{pic:'🕊️'});
+
+/* ---- Level 2: groei en ontwikkeling ---- */
+op('l2','1.2','Wat is groei?','Groter en zwaarder worden.',[['groter'],['zwaarder']]);
+op('l2','1.2','Wat is ontwikkeling?','De bouw van een organisme verandert. Er kunnen nieuwe delen ontstaan.',[['bouw','vorm','verander','nieuwe delen','organen']]);
+op('l2','1.2','Wat is het nut van ontwikkeling voor de delen van een organisme?','Ze kunnen hun functie beter vervullen.',[['functie','taak','beter']]);
+op('l2','1.2','Hoe heet het als een organisme onherkenbaar verandert, zoals een rups in een vlinder?','Metamorfose.',[['metamorfose']],{pic:'🐛➡️🦋'});
+op('l2','1.2','Noem de vier stadia van een vlinder in de goede volgorde.','Ei, rups, pop, vlinder.',[['ei'],['rups'],['pop','cocon'],['vlinder']],{ordered:true,min:4,pic:'🦋'});
+op('l2','1.2','Noem een ander dier dat een metamorfose doormaakt.','Bijvoorbeeld een kikker (kikkervisje wordt kikker).',[['kikker','kikkervisje','kever','mot','vlieg','libel','mug','bij','wesp','salamander','pad','mier']],{pic:'🐸'});
+op('l2','1.2','Een jonge pinguïn lijkt bij de geboorte al op een volwassen pinguïn. Wat gebeurt er daarna vooral?','Hij groeit: hij wordt groter en zwaarder.',[['groei','groter','zwaarder','groeit']],{pic:'🐧'});
+op('l2','1.2','Een boom wordt hoger. Is dat groei of ontwikkeling?','Groei.',[['groei']],{pic:'🌳'});
+op('l2','1.2','Aan een plant ontstaan bloemknoppen. Is dat groei of ontwikkeling?','Ontwikkeling: er ontstaan nieuwe delen.',[['ontwikkel']],{pic:'🌷'});
+op('l2','1.2','Groeit een organisme altijd even snel? Leg uit.','Nee. Groei is niet constant, soms is er een periode van snelle groei.',[['nee','niet'],['snel','snelle','periode','groeispurt','verschil','constant','langzaam']]);
+op('l2','1.2','Waarom vertakken de wortels van een plant tijdens de ontwikkeling?','Zo kunnen ze beter water opzuigen.',[['water','opzuig','opnem']],{pic:'🌱'});
+
+/* ---- Level 3: de mens ---- */
+op('l3','1.3a','Noem de drie typen ontwikkeling bij de mens.','Lichamelijke, motorische en geestelijke ontwikkeling.',[['lichamelijk'],['motorisch'],['geestelijk']]);
+op('l3','1.3a','Wat is lichamelijke ontwikkeling? Geef een voorbeeld.','Veranderingen in je lichaam, bijvoorbeeld baardgroei of langer worden.',[['lichaam','bouw','verander','langer','baard','borst','groei']]);
+op('l3','1.3a','Wat is motorische ontwikkeling? Geef een voorbeeld.','Je leert bewegingen, bijvoorbeeld lopen of fietsen.',[['beweging','bewegingen','leren','leer','lopen','fietsen','fiets']]);
+op('l3','1.3a','Wat is geestelijke ontwikkeling?','Veranderingen van je verstand, gevoelsleven en persoonlijkheid.',[['verstand','gevoel','gevoelsleven','persoonlijkheid','karakter','denken']]);
+op('l3','1.3a','Je leert fietsen. Welk type ontwikkeling is dat?','Motorische ontwikkeling.',[['motorisch']],{pic:'🚲'});
+op('l3','1.3a','Je wordt voor het eerst verliefd. Welk type ontwikkeling is dat?','Geestelijke ontwikkeling.',[['geestelijk']],{pic:'💗'});
+op('l3','1.3b','Noem de acht levensfasen van de mens in de goede volgorde.','Baby, peuter, kleuter, schoolkind, puber, adolescent, volwassene en oudere.',[['baby'],['peuter'],['kleuter'],['schoolkind'],['puber'],['adolescent'],['volwassene'],['oudere','bejaarde']],{ordered:true,min:7});
+op('l3','1.3b','Hoe oud is een peuter ongeveer?','Van 1½ tot 4 jaar.',[['1 5','anderhalf','1½'],['4','vier']],{pic:'🧒'});
+op('l3','1.3b','In welke levensfase zit je als je 14 jaar bent?','Puber (12 tot 16 jaar).',[['puber']],{pic:'🧑'});
+op('l3','1.3b','Welke levensfase hoort bij 6 tot 12 jaar? Wat leer je dan?','Schoolkind: lezen, schrijven en rekenen.',[['schoolkind'],['lezen','schrijven','rekenen']],{min:1});
+op('l3','1.3b','Wat is een groeispurt?','Een periode van snelle groei.',[['snel','snelle','hard','periode']],{pic:'📏'});
+op('l3','1.3b','Welke levensfase is afhankelijk van andere mensen?','Baby.',[['baby']],{pic:'👶'});
+op('l3','1.3b','In welke levensfase beginnen de voortplantingsorganen te functioneren?','Puber.',[['puber']]);
+op('l3','1.3b','Wat leert een kleuter onder andere?','Fietsen, tekenen en samen spelen.',[['fiets','teken','spel','spelen','samen']],{pic:'👧'});
+op('l3','gr','Welke grafiek gebruik je om te laten zien hoe hard iets groeit of krimpt?','Een lijngrafiek.',[['lijn','lijngrafiek','lijndiagram']]);
+op('l3','gr','Welke grafiek gebruik je om te laten zien hoe een groep verdeeld is?','Een staafgrafiek.',[['staaf','staafgrafiek','staafdiagram']]);
+op('l3','gr','Kijk naar de grafiek. Hoe lang is het kind op 10 jaar?','Ongeveer 138 cm.',[['136','137','138','139','140']],{fig:['chart']});
+op('l3','gr','Kijk naar de grafiek. Tussen welke twee leeftijden groeit het kind na zijn 6e het hardst?','Tussen 12 en 14 jaar.',[['12'],['14']],{fig:['chart']});
+op('l3','gr','Wat moet je bij een grafiek altijd goed doorlezen?','De titel en de assen (met de eenheden).',[['as','assen','titel','eenheid','eenheden']]);
+
+/* ---- Level 4: organen en stelsels ---- */
+op('l4','2.1b','Wat is een orgaan?','Een deel van een organisme dat een bepaalde taak uitvoert.',[['taak','functie','doet','uitvoert']],{pic:'🫀'});
+op('l4','2.1b','Wat is een orgaanstelsel?','Een groep organen die samenwerken en samen één functie hebben.',[['groep','organen','orgaan'],['samen','werken','samenwerk']],{pic:'🧩'});
+op('l4','2.1a','Wat scheidt de borstholte van de buikholte?','Het middenrif.',[['middenrif']]);
+op('l4','2.1b','Noem de zes orgaanstelsels van de mens.','Ademhalingsstelsel, beenderstelsel, bloedvatenstelsel, spierstelsel, verteringsstelsel en zenuwstelsel.',[['ademhaling'],['beender','botten','skelet'],['bloedvat'],['spier'],['vertering'],['zenuw']],{min:5});
+op('l4','2.1a','Noem drie organen die in de borstholte zitten.','Bijvoorbeeld longen, hart, luchtpijp, slokdarm.',[['long','longen'],['hart'],['luchtpijp'],['slokdarm'],['rib','ribben'],['wervelkolom']],{min:3});
+op('l4','2.1a','Noem drie organen die in de buikholte zitten.','Bijvoorbeeld maag, lever, dunne darm, dikke darm, nieren.',[['maag'],['lever'],['dunne darm'],['dikke darm'],['nier','nieren']],{min:3});
+op('l4','2.1b','Welke taak heeft het ademhalingsstelsel?','Ademhalen.',[AB],{pic:'🫁'});
+op('l4','2.1b','Welke organen horen bij het verteringsstelsel?','Slokdarm, maag, lever, dunne darm en dikke darm.',[['slokdarm'],['maag'],['lever'],['dunne darm'],['dikke darm']],{min:4});
+op('l4','2.1b','Welke organen horen bij het bloedvatenstelsel?','Hart, aorta en holle ader.',[['hart'],['aorta'],['holle ader']],{pic:'❤️'});
+op('l4','2.1b','Welke organen horen bij het zenuwstelsel?','Hersenen, ruggenmerg en zenuw.',[['hersenen'],['ruggenmerg'],['zenuw','zenuwen']],{pic:'🧠'});
+op('l4','2.1b','Welke organen horen bij het beenderstelsel?','Schedel, wervelkolom, rib en dijbeen.',[['schedel'],['wervelkolom','wervels'],['rib','ribben'],['dijbeen','been']],{min:3,pic:'🦴'});
+op('l4','2.1b','Heeft een hond dezelfde organen als een mens? Leg uit.','Ja, bijna. Bij de meeste zoogdieren komen dezelfde organen voor.',[['ja'],['bijna','zelfde','dezelfde','zoogdier','zoogdieren']],{pic:'🐕'});
+op('l4','2.1a','Welke drie organen gaan door het middenrif heen?','De slokdarm, de aorta en de holle ader.',[['slokdarm'],['aorta'],['holle ader']]);
+
+/* ---- Level 5: weefsels ---- */
+op('l5','2.6','Wat is een weefsel?','Een groep cellen met dezelfde vorm en functie.',[['cel','cellen'],['vorm','functie','taak','zelfde','dezelfde']],{pic:'🧵'});
+op('l5','2.6','Noem vier weefsels van de mens.','Botweefsel, kraakbeenweefsel, spierweefsel en zenuwweefsel.',[['botweefsel','bot','botten'],['kraakbeen','kraakbeenweefsel'],['spierweefsel','spier','spieren'],['zenuwweefsel','zenuw','zenuwen']],{min:3});
+op('l5','2.6','Noem twee weefsels van planten.','Opperhuid en cambium.',[['opperhuid'],['cambium']]);
+op('l5','2.6','Wat is de functie van spierweefsel?','Samentrekken, zodat je kunt bewegen.',[['beweg','samentrek','trekt','trekken']],{pic:'💪'});
+op('l5','2.6','Wat is de functie van zenuwweefsel?','Signalen doorgeven.',[['signaal','signalen','prikkel','prikkels','doorgeven','berichten']],{pic:'🧠'});
+op('l5','2.6','Wat is tussencelstof?','De stof die tussen de cellen van een weefsel zit.',[['tussen','stof']]);
+op('l5','2.6','Waarom is botweefsel zo stevig?','De tussencelstof is hard (kalkachtig).',[['hard','kalk','kalkachtig','tussencelstof']],{pic:'🦴'});
+op('l5','2.6','Waarom is kraakbeenweefsel buigzaam?','De tussencelstof is minder hard.',[['zacht','zachter','minder hard','tussencelstof','soepel']],{pic:'👂'});
+op('l5','2.6','Welk plantenweefsel beschermt de plant tegen invloeden van buitenaf?','Opperhuid.',[['opperhuid']],{pic:'🍃'});
+op('l5','2.6','Welk weefsel in de stam van een boom maakt nieuw hout?','Cambium.',[['cambium']],{pic:'🌳'});
+op('l5','2.6','Zet van klein naar groot: cel, weefsel, organisme, orgaan, orgaanstelsel.','Cel, weefsel, orgaan, orgaanstelsel, organisme.',[['cel'],['weefsel'],['orgaan'],['orgaanstelsel'],['organisme']],{ordered:true,min:5});
+op('l5','2.6','Het hart bestaat uit meer dan één weefsel. Noem er twee.','Spierweefsel en zenuwweefsel.',[['spier','spierweefsel'],['zenuw','zenuwweefsel']],{pic:'❤️'});
+op('l5','2.6','Het skelet van een haai bestaat niet uit bot. Waaruit dan?','Kraakbeen (kraakbeenweefsel).',[['kraakbeen']],{pic:'🦈'});
+op('l5','mic','Noem de stappen om een microscoop op te ruimen in de goede volgorde.','Glaasjes inleveren, tafel omlaag, kleinste lens voor, lamp uit, knop uit, hoes erom.',[['glaasje','glaasjes'],['tafel'],['kleinste','lens'],['lamp'],['knop'],['hoes']],{ordered:true,min:5,pic:'🔬'});
+
+/* ---- Level 6: de cel ---- */
+op('l6','2.3a','Waaruit bestaan alle organismen?','Uit één of meer cellen.',[['cel','cellen']]);
+op('l6','2.3a','Wat zijn cellen voor een organisme?','De bouwstenen.',[['bouwsteen','bouwstenen']],{pic:'🧱'});
+op('l6','2.3b','Noem de delen van een dierlijke cel.','Celkern, celmembraan en cytoplasma (de celkern heeft een kernmembraan).',[['celkern','kern'],['celmembraan','membraan'],['cytoplasma','celplasma','plasma']],{min:3});
+op('l6','2.3b','Wat doet de celkern?','Hij regelt alles wat er in de cel gebeurt.',[['regel','regelt','baas','stuurt','bestuurt','leidt','regelcentrum']],{pic:'🧠'});
+op('l6','2.3b','Wat is het celmembraan en wat doet het?','Een dun vlies om de cel. Het regelt welke stoffen de cel in en uit gaan.',[['vlies','laagje','stoffen','opname','afgifte','in en uit','scheidt','omgeving']]);
+op('l6','2.3b','Wat is het cytoplasma?','Een dikke vloeistof van water met opgeloste stoffen en zwevende deeltjes.',[['vloeistof','water','gel','vloeibaar','dik']]);
+op('l6','2.3b','Wat is het kernmembraan?','Het vlies om de celkern.',[['vlies','laagje','membraan'],['kern','celkern']]);
+op('l6','2.3a','Waarom heeft een rode bloedcel een ronde vorm?','Zo stroomt hij makkelijk door de bloedvaten.',[['stroom','stroomt','bloedvat','bloedvaten','makkelijk','gemakkelijk','glijdt']],{pic:'🩸'});
+op('l6','2.3a','Waarmee hangt de vorm van een cel samen?','Met zijn functie.',[['functie','taak']]);
+op('l6','2.3a','Hoeveel cellen heeft het lichaam van een mens ongeveer?','Ongeveer 30 biljoen.',[['30','dertig'],['biljoen']],{pic:'🧍'});
+op('l6','2.3a','Hoe kun je cellen bekijken?','Met een microscoop.',[['microscoop']],{pic:'🔬'});
+
+/* ---- Level 7: celdeling ---- */
+op('l7','2.5','Wat is celdeling?','Uit één cel (de moedercel) ontstaan twee nieuwe cellen (dochtercellen).',[['twee','nieuwe','dochter','dochtercellen','ontstaan']],{pic:'⚪➡️⚪⚪'});
+op('l7','2.5','Waarvoor heeft je lichaam celdeling nodig?','Om te groeien en om oude cellen te vervangen.',[['groei','groeien','vervang','vervangen','herstel','oude']]);
+op('l7','2.5','Noem de stappen van de celdeling in de goede volgorde.','Kopie van de chromosomen, kerndeling, celdeling en plasmagroei.',[['kopie','kopieren'],['kerndeling'],['celdeling'],['plasmagroei']],{ordered:true,min:3});
+op('l7','2.5','Hoe heet de cel die zich deelt?','De moedercel.',[['moeder','moedercel']]);
+op('l7','2.5','Hoe heten de cellen die na de celdeling ontstaan?','Dochtercellen.',[['dochter','dochtercel','dochtercellen']]);
+op('l7','2.5','Wat is plasmagroei?','De dochtercellen groeien doordat het cytoplasma toeneemt.',[['cytoplasma','plasma'],['groei','groter','groeien','toe','toeneemt']]);
+op('l7','2.5','Wat gebeurt er vóór de celdeling met de chromosomen?','Van elk chromosoom wordt een kopie gemaakt.',[['kopie','kopieren','gekopieerd','verdubbel','verdubbeld','kopiëren']]);
+op('l7','2.5','De moedercel heeft 46 chromosomen. Hoeveel chromosomen heeft elke dochtercel?','46.',[['46','zesenveertig']]);
+op('l7','2.5','Waarom hebben dochtercellen dezelfde informatie als de moedercel?','Van elk chromosoom is een kopie gemaakt.',[['kopie','kopieren','gekopieerd','zelfde','dezelfde']]);
+op('l7','2.5','Wanneer groei je?','Als er meer nieuwe cellen ontstaan dan er oude doodgaan.',[['meer'],['nieuwe'],['oude','dood','doodgaan']],{min:2});
+op('l7','2.5','Een cel deelt zich elk uur. Je begint met 1 cel. Hoeveel cellen zijn er na 4 uur?','16 (1, 2, 4, 8, 16).',[['16','zestien']],{pic:'⏱️'});
+op('l7','2.5','Een cel deelt zich elk uur. Je begint met 1 cel. Hoeveel cellen zijn er na 7 uur?','128.',[['128','honderdachtentwintig']],{pic:'⏱️'});
+op('l7','2.5','Wat gebeurt er na de celdeling met een van de dochtercellen?','Hij kan zich ontwikkelen tot een gespecialiseerde cel, bijvoorbeeld een spiercel.',[['gespecialiseerd','specialiseer','specialiseert','spiercel','huidcel','functie']]);
+op('l7','2.5','Hoe heet het terugkerende proces van celdeling, groei en weer celdeling?','De celcyclus.',[['celcyclus','cel cyclus','cyclus']]);
+op('l7','2.5','Een kikkereitje is één cel. Hoe wordt het een kikkervisje met miljoenen cellen?','Door celdeling.',[['celdeling','deling','delen','deelt']],{pic:'🐸'});
+op('l7','2.5','Een chemokuur vernietigt snel delende cellen. Waarom word je daardoor kaal?','Haarwortelcellen delen zich snel.',[['haar','haren','haarwortel','haarwortelcellen'],['snel','delen','deling','deelt']],{min:2});
+op('l7','2.5','Je verliest 3,5 kg huid per jaar, maar je huid wordt niet dunner. Waarom niet?','Door celdeling ontstaan steeds nieuwe huidcellen.',[['celdeling','nieuwe','deling','deelt','delen']],{pic:'🧴'});
+
+/* ---- Figuurvragen uit de meerkeuzebank, nu open (noem het aangewezen deel) ---- */
+const FIGALT={'celkern':['celkern','kern'],'celmembraan':['celmembraan','membraan'],'kernmembraan':['kernmembraan'],'kernplasma':['kernplasma'],'cytoplasma':['cytoplasma','celplasma'],'wervelkolom':['wervelkolom','wervels','ruggengraat'],'rib':['rib','ribben'],'long':['long','longen'],'holle ader':['holle ader']};
+LEVELS.forEach(l=>l.qs.forEach(q=>{
+  if(q.t==='mc'&&q.fig&&q.fig[0]!=='chart'&&/pijltje/.test(q.q)){
+    const name=q.o[0].replace(/^(de|het|een)\s+/i,'');
+    OPENQ.push({t:'open',lv:l.id,ld:q.ld,q:q.q.replace(/Welk (deel|orgaan|bloedvat)/,'Wat').replace(/^Dit is een dwarsdoorsnede/,'Dwarsdoorsnede')+' Noem of typ de naam.',ans:q.o[0],keys:[FIGALT[name]||[name]],e:q.e,fig:q.fig,figauto:true});
+  }
+}));
+OPENQ.forEach((q,i)=>{q.id='o.'+q.lv+'.'+(i)});
+
+/* ---- Oefentoetsen: elk level levert een vast aantal vragen per toets ---- */
+const TOETS_QUOTA={l1:3,l2:2,l3:4,l4:5,l5:3,l6:4,l7:4};
+const TOETSEN=[[],[],[],[]];
+LEVELS.forEach(l=>{
+  const pool=OPENQ.filter(q=>q.lv===l.id);
+  const per=TOETS_QUOTA[l.id];
+  /* Vaste verdeling: eerst alle handgeschreven vragen, dan de figuurvragen. Zo krijgt elke toets een mix. */
+  const hand=pool.filter(q=>!q.figauto),fig=pool.filter(q=>q.figauto);
+  const order=[];const mx=Math.max(hand.length,fig.length);
+  for(let i=0;i<mx;i++){if(hand[i])order.push(hand[i]);if(fig[i])order.push(fig[i])}
+  for(let t=0;t<4;t++){for(let k=0;k<per;k++){const q=order[t+4*k];if(q)TOETSEN[t].push(q.id)}}
+});
+/* ===== Open vragen: herhalen en oefentoetsen ===== */
+const HN=15;
+const passedLv=()=>LEVELS.filter(l=>lvState(l.id).passed).map(l=>l.id);
+const herhaalPool=()=>{const p=passedLv();return OPENQ.filter(q=>p.includes(q.lv))};
+function herhaalPick(n){
+  const by={};herhaalPool().forEach(q=>(by[q.lv]=by[q.lv]||[]).push(q));
+  const res=[];let lvs=Object.keys(by);
+  while(res.length<n&&lvs.length){
+    lvs=lvs.filter(l=>by[l].length);
+    for(const l of shuffle(lvs)){if(res.length>=n)break;const pk=weightedPick(by[l],1)[0];if(!pk)continue;res.push(pk);by[l]=by[l].filter(x=>x!==pk)}
+  }
+  return res;
+}
+/* ---- Antwoorden controleren ---- */
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function keyHit(t,words,k){
+  const n=norm(k);if(!n)return -1;
+  if(n.length<=3){const m=(' '+t+' ').indexOf(' '+n+' ');return m>=0?m:-1}
+  const i=t.indexOf(n);if(i>=0)return i;
+  if(n.indexOf(' ')<0&&n.length>=5){const tol=n.length>=9?2:1;for(const w of words){if(Math.abs(w.length-n.length)<=tol&&lev(w,n)<=tol)return t.indexOf(w)}}
+  return -1;
+}
+function checkOpen(q,texts){
+  const best={matched:0,need:q.min||q.keys.length,ok:false};
+  texts.forEach(raw=>{
+    const t=norm(raw),words=t.split(' ');
+    const pos=q.keys.map(g=>{let m=-1;g.forEach(k=>{const i=keyHit(t,words,k);if(i>=0&&(m<0||i<m))m=i});return m});
+    let matched=0;
+    if(q.ordered){let last=-1;pos.forEach(p=>{if(p>=0&&p>=last){matched++;last=p}})}else matched=pos.filter(p=>p>=0).length;
+    if(matched>best.matched)best.matched=matched;
+  });
+  best.ok=best.matched>=best.need;return best;
+}
+/* ---- Antwoordveld met typen en inspreken ---- */
+function drawOpen(){
+  const sp=cur.it.mode==='speak'&&SR;
+  $('#ans').innerHTML=`<div class="openbox">${sp?'<button class="btn mic" data-act="omic" id="omic">🎤 Spreek je antwoord in</button>':''}
+  <textarea id="ot" rows="2" placeholder="${sp?'Of typ je antwoord…':'Typ je antwoord…'}" autocomplete="off" spellcheck="false" aria-label="Jouw antwoord"></textarea>
+  <div class="row"><button class="btn grow" data-act="opencheck">Controleer ✔️</button>${SR&&!sp?'<button class="btn alt" data-act="omic" id="omic">🎤 Inspreken</button>':''}<button class="btn alt small" data-act="openskip">Weet ik niet</button></div></div>`;
+  $('#chk').innerHTML='';
+}
+function openMic(){
+  const hear=$('#hear'),b=$('#omic'),ta=$('#ot');if(!SR||!ta)return;
+  if(rec){try{rec.stop()}catch(e){}return}
+  stopSpeak();let heard=[];const auto=V.name==='quiz'&&cur&&cur.it.mode==='speak';
+  const lab=b.textContent;
+  try{rec=new SR();rec.lang='nl-NL';rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=true;
+    b.textContent='⏹ Ik luister… tik als je klaar bent';b.classList.add('on');
+    rec.onresult=e=>{heard=[];for(let i=0;i<e.results.length;i++)heard.push(e.results[i][0].transcript.trim())};
+    rec.onerror=e=>{hear.textContent=SRERR[e.error]||'Dat lukte niet. Typ je antwoord.'};
+    rec.onend=()=>{rec=null;const bb=$('#omic'),t2=$('#ot');if(bb){bb.textContent=lab;bb.classList.remove('on')}
+      if(heard.length&&t2){const txt=heard.join(' ');t2.value=(t2.value?t2.value+' ':'')+txt;hear.textContent='Ik hoorde: “'+txt+'”. Klopt het niet? Pas het aan.';
+        if(V.name==='toets'){saveAns()}else if(auto&&cur&&!cur.done)openCheck()}};
+    rec.start();
+  }catch(e){hear.textContent='Spraakherkenning start niet. Typ je antwoord.';rec=null}
+}
+function openCheck(){
+  if(!cur||cur.done)return;const ta=$('#ot');const g=(ta?ta.value:'').trim();
+  if(!g){$('#hear').textContent='Typ of zeg eerst iets. Weet je het niet? Tik op “Weet ik niet”.';return}
+  if(rec){try{rec.stop()}catch(e){}}
+  const q=cur.q,r=checkOpen(q,[g]);cur.given=g;
+  if(r.ok){answered(true,g);return}
+  $('#ans').innerHTML=`<div class="given"><small>Jouw antwoord</small>${esc(g)}</div><div class="sayans"><small>Modelantwoord</small>${esc(q.ans)}</div>
+  <div style="font-weight:700;margin-bottom:8px">Ik vond ${r.matched} van de ${r.need} onderdelen. Vergelijk zelf: had jij het goed?</div>
+  <div class="judge"><button class="btn good" data-act="sayyes">✅ Ja, goed</button><button class="btn no" data-act="sayno">❌ Nog niet</button></div>`;
+  $('#chk').innerHTML='';
+}
+/* ---- Oefentoetsen ---- */
+function startToets(n){
+  if(S.tr&&S.tr.n===n){V={name:S.tr.phase==='check'?'nakijk':'toets'};render();return}
+  S.tr={n,ids:TOETSEN[n].slice(),idx:0,ans:{},ok:{},phase:'doen'};save();V={name:'toets'};render();
+}
+function saveAns(){const T=S.tr,ta=$('#ot');if(T&&T.phase==='doen'&&ta){T.ans[T.ids[T.idx]]=ta.value;save()}}
+function vToets(){
+  const T=S.tr,q=Q[T.ids[T.idx]],l=LV[q.lv],n=T.ids.length,last=T.idx===n-1;
+  const done=T.ids.filter(i=>(T.ans[i]||'').trim()).length;
+  const nav=T.ids.map((id,i)=>`<button class="${(T.ans[id]||'').trim()?'has':''} ${i===T.idx?'now':''}" data-act="tjump" data-i="${i}" aria-label="Vraag ${i+1}">${i+1}</button>`).join('');
+  return `<div style="--lv:${l.color}"><div class="qtop"><button class="icon" data-act="home" aria-label="Pauzeren, je antwoorden blijven bewaard">✕</button><div class="bar lvbar"><i style="width:${Math.round(100*done/n)}%"></i></div></div>
+  <div style="font-family:var(--display);font-weight:800;font-size:1.15rem">📝 Oefentoets ${T.n+1} · vraag ${T.idx+1} van ${n}</div>
+  <div style="color:var(--muted);font-weight:700;font-size:.9rem">Je ziet pas na afloop of het goed is. Dan kijken jullie samen na. ${done} van ${n} beantwoord.</div>
+  <div class="tnav">${nav}</div>
+  <article class="qcard"><div class="qmeta"><span class="tag">${LD[q.ld]}</span></div>${figHTML(q)}
+  <h2 class="qtext">${esc(q.q)}</h2>
+  <div class="openbox"><textarea id="ot" rows="3" placeholder="Typ je antwoord…" autocomplete="off" spellcheck="false" aria-label="Jouw antwoord">${esc(T.ans[q.id]||'')}</textarea>
+  <div class="row">${SR?'<button class="btn alt" data-act="omic" id="omic">🎤 Inspreken</button>':''}<button class="btn small alt" data-act="tsay">🔊 Lees voor</button></div></div><div class="hear" id="hear" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px">${T.idx>0?'<button class="btn alt" data-act="tprev">◀ Vorige</button>':''}<button class="btn grow ${last?'orange':''}" data-act="tnext">${last?'Klaar, samen nakijken ▶':'Volgende ▶'}</button></div></article></div>`;
+}
+function vNakijk(){
+  const T=S.tr,q=Q[T.ids[T.idx]],l=LV[q.lv],n=T.ids.length;
+  const g=(T.ans[q.id]||'').trim();
+  const r=g?checkOpen(q,[g]):{ok:false,matched:0,need:q.min||q.keys.length};
+  const cho=T.ok[q.id];
+  const nav=T.ids.map((id,i)=>`<button class="${T.ok[id]===true?'good':T.ok[id]===false?'bad':''} ${i===T.idx?'now':''}" data-act="tjump" data-i="${i}" aria-label="Vraag ${i+1}">${i+1}</button>`).join('');
+  const gok=T.ids.filter(i=>T.ok[i]).length,dec=T.ids.filter(i=>T.ok[i]!==undefined).length;
+  return `<div style="--lv:${l.color}"><div class="qtop"><button class="icon" data-act="home" aria-label="Pauzeren">✕</button><div class="bar lvbar"><i style="width:${Math.round(100*dec/n)}%"></i></div></div>
+  <div style="font-family:var(--display);font-weight:800;font-size:1.15rem">🔎 Samen nakijken · vraag ${T.idx+1} van ${n}</div>
+  <div style="color:var(--muted);font-weight:700;font-size:.9rem">Lees het modelantwoord. Beslissen jullie samen of het goed is? Tot nu toe ${gok} goed.</div>
+  <div class="tnav">${nav}</div>
+  <article class="qcard"><div class="qmeta"><span class="tag">${LD[q.ld]}</span></div>${figHTML(q)}<h2 class="qtext">${esc(q.q)}</h2>
+  <div class="given"><small>Jouw antwoord</small>${g?esc(g):'(leeg gelaten)'}</div>
+  <div class="sayans"><small>Modelantwoord</small>${esc(q.ans)}</div>
+  ${q.e?`<div style="margin:6px 0 4px">${esc(q.e)}</div>`:''}
+  <div style="color:var(--muted);font-weight:700;margin-top:8px">${g?(r.ok?'Mijn gok: dit is goed ✅':`Mijn gok: nog niet compleet. Ik vond ${r.matched} van de ${r.need} onderdelen.`):'Je hebt niets ingevuld.'} Jullie beslissen.</div>
+  ${cho!==undefined?`<div style="font-weight:800;margin-top:6px">Je koos: ${cho?'✅ goed':'❌ fout'}</div>`:''}
+  <div class="judge"><button class="btn good ${g&&r.ok?'suggest':''}" data-act="tjudge" data-v="1">✅ Goed</button><button class="btn no ${!(g&&r.ok)?'suggest':''}" data-act="tjudge" data-v="0">❌ Niet goed</button></div>
+  <div class="row">${T.idx>0?'<button class="btn small alt" data-act="tprev">◀ Vorige</button>':''}<button class="btn small alt" data-act="tsay2">🔊 Modelantwoord</button></div></article></div>`;
+}
+function finishToets(){
+  const T=S.tr,total=T.ids.length,good=T.ids.filter(i=>T.ok[i]).length,pct=good/total;
+  const rec2=S.toets[T.n]||{};rec2.runs=(rec2.runs||0)+1;rec2.best=Math.max(rec2.best||0,pct);rec2.last=pct;S.toets[T.n]=rec2;
+  T.ids.forEach(i=>updateStat(i,!!T.ok[i],false));
+  S.xp+=good*5;markDay();
+  S.lastT={n:T.n,ids:T.ids,ok:T.ok,ans:T.ans,pct,good,total};S.tr=null;save();V={name:'toetsres'};render();
+  if(pct>=.8){sfx.win();rain(['📝','⭐','🎉','🦉','🦁'])}else sfx.ok();
+}
+function vToetsRes(){
+  const r=S.lastT;if(!r)return '<p>Geen resultaat.</p>';
+  const pct=Math.round(r.pct*100);
+  const lab=pct>=80?'Uitstekend! 🌟':pct>=55?'Voldoende, en je kunt nog groeien 💪':'Nog even oefenen, je komt er wel 🌱';
+  const by={};r.ids.forEach(i=>{const ld=Q[i].ld;(by[ld]=by[ld]||{n:0,g:0});by[ld].n++;if(r.ok[i])by[ld].g++});
+  const wrong=r.ids.filter(i=>!r.ok[i]);
+  let h=`<div class="res" style="--lv:#0f766e"><div class="big-em" aria-hidden="true">${pct>=80?'🦉':pct>=55?'💪':'🌱'}</div><h1>Oefentoets ${r.n+1} klaar</h1><div class="score">${r.good} / ${r.total}</div><p>${pct}%. ${lab}</p>
+  <h2 class="sect" style="text-align:left">Wat ging goed en wat nog niet?</h2><div class="ldlist">`;
+  Object.keys(by).forEach(ld=>{const b=by[ld],p=b.g/b.n;h+=`<div class="ld ${p<PASS?'low':''}"><span>${p>=PASS?'✅':'⚠️'}</span><span>${LD[ld]}</span><span>${b.g}/${b.n}</span></div>`});
+  h+='</div>';
+  if(wrong.length){h+=`<h2 class="sect" style="text-align:left">Dit moet je nog even leren</h2>`;
+    wrong.forEach(i=>{const q=Q[i];h+=`<details class="miss"><summary>${esc(q.q)}</summary>${figHTML(q)}<div class="given"><small>Jouw antwoord</small>${(r.ans[i]||'').trim()?esc(r.ans[i]):'(leeg)'}</div><div class="ans">${esc(q.ans)}</div>${q.e?`<div style="margin-top:6px">${esc(q.e)}</div>`:''}</details>`})
+  }else h+=`<div class="card" style="margin:12px 0">Alles goed! 🎉</div>`;
+  h+=`<div class="btns">${wrong.length?'<button class="btn" data-act="tredo">🔁 Oefen mijn fouten opnieuw</button>':''}<button class="btn alt" data-act="toets" data-n="${r.n}">🎲 Deze toets nog een keer</button><button class="btn alt" data-act="home">🏠 Terug naar de route</button></div></div>`;
+  return h;
+}
+function openAct(a,t){
+  switch(a){
+    case 'herhaal':startRound('herhaal');break;
+    case 'toets':{const n=+t.dataset.n;if(S.tr&&S.tr.n===n)startToets(n);else{S.tr=null;startToets(n)}break}
+    case 'tdrop':S.tr=null;save();render();break;
+    case 'omic':openMic();break;
+    case 'opencheck':openCheck();break;
+    case 'openskip':if(cur&&!cur.done){if(rec){try{rec.stop()}catch(e){}}answered(false,'(weet ik niet)')}break;
+    case 'tsay':speak(Q[S.tr.ids[S.tr.idx]].q);break;
+    case 'tsay2':speak('Het modelantwoord is: '+Q[S.tr.ids[S.tr.idx]].ans);break;
+    case 'tnext':{saveAns();const T=S.tr;if(T.idx<T.ids.length-1){T.idx++;save();render()}else{T.phase='check';T.idx=0;T.ok={};save();V={name:'nakijk'};render()}break}
+    case 'tprev':{const T=S.tr;saveAns();if(T.idx>0){T.idx--;save();render()}break}
+    case 'tjump':{saveAns();S.tr.idx=+t.dataset.i;save();render();break}
+    case 'tjudge':{const T=S.tr;T.ok[T.ids[T.idx]]=t.dataset.v==='1';const nx=T.ids.findIndex((id,i)=>i>T.idx&&T.ok[id]===undefined);
+      const any=T.ids.findIndex(id=>T.ok[id]===undefined);
+      if(nx>=0)T.idx=nx;else if(any>=0)T.idx=any;else{finishToets();break}
+      save();render();break}
+    case 'tredo':startRound('redo',null,S.lastT.ids.filter(i=>!S.lastT.ok[i]));break;
+  }
+}
 /* ===================== Afbeeldingen (SVG) ===================== */
 function badge(tx,ty,side){
   const bx=side==='l'?22:278;
@@ -836,11 +1155,12 @@ function figHTML(q){
 /* ===================== Gegevens, opslag ===================== */
 const ALLQ=[],Q={};
 LEVELS.forEach(lv=>lv.qs.forEach((q,i)=>{q.id=lv.id+'.'+i;q.lv=lv.id;ALLQ.push(q);Q[q.id]=q}));
+OPENQ.forEach(q=>{Q[q.id]=q});
 const LV={};LEVELS.forEach(l=>LV[l.id]=l);LV.mix=MIX;
 const KEY='bioSafari.v1',PASS=0.8,ROUND=10,MIXN=20;
 const INT=[0,6,24,72,168].map(h=>h*3600e3);
 let storageOk=true,mem=null;
-const defaults=()=>({name:'',levels:{},q:{},round:null,last:null,auto:false,sound:true,voice:'',xp:0,days:[],mix:{best:0,passes:0},cards:{}});
+const defaults=()=>({name:'',levels:{},q:{},round:null,last:null,auto:false,sound:true,voice:'',xp:0,days:[],mix:{best:0,passes:0},cards:{},herhaal:{best:0,runs:0},toets:[{},{},{},{}],tr:null,lastT:null});
 function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(defaults(),JSON.parse(r))}catch(e){storageOk=false}return defaults()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
@@ -914,9 +1234,10 @@ function startRound(kind,lvId,ids){
   else if(kind==='daily'){
     const due=dueIds().map(i=>Q[i]);list=shuffle(due).slice(0,ROUND);
     if(list.length<6){const seen=ALLQ.filter(q=>S.q[q.id]&&!list.includes(q)).sort((a,b)=>S.q[a.id].box-S.q[b.id].box).slice(0,6-list.length);list=list.concat(seen)}
-  }else{list=ids.map(i=>Q[i])}
+  }else if(kind==='herhaal'){list=herhaalPick(HN)}
+  else{list=ids.map(i=>Q[i])}
   if(!list.length)return;
-  S.round={kind,lvId,queue:shuffle(list).map(q=>({id:q.id,again:0})),idx:0,first:{},log:[]};
+  S.round={kind,lvId,queue:shuffle(list).map((q,i)=>({id:q.id,again:0,mode:(q.t==='open'&&SR&&i%2===0)?'speak':'type'})),idx:0,first:{},log:[]};
   save();V={name:'quiz'};render();
 }
 function updateStat(id,ok,repeat){
@@ -934,6 +1255,8 @@ function finishRound(){
     L.attempts++;L.best=Math.max(L.best,pct);L.stars=Math.max(L.stars,starsFor(pct));
     passed=pct>=PASS;if(passed&&!L.passed){L.passed=true;newlyPassed=true}
     S.levels[R.lvId]=L;
+  }else if(R.kind==='herhaal'){
+    S.herhaal.best=Math.max(S.herhaal.best,pct);S.herhaal.runs++;passed=pct>=PASS;
   }else if(R.kind==='mix'){
     S.mix.best=Math.max(S.mix.best,pct);passed=pct>=PASS;if(passed)S.mix.passes++;
   }
@@ -950,7 +1273,7 @@ let V={name:'home'},cur=null;
 const app=$('#app');
 function render(){
   stopSpeak();window.scrollTo(0,0);
-  const f={home:vHome,level:vLevel,learn:vLearn,cards:vCards,quiz:vQuiz,result:vResult}[V.name];
+  const f={home:vHome,level:vLevel,learn:vLearn,cards:vCards,quiz:vQuiz,result:vResult,toets:vToets,nakijk:vNakijk,toetsres:vToetsRes}[V.name];
   app.innerHTML=f();
   if(V.name==='quiz'&&S.round&&S.round.queue[S.round.idx])setupQuestion();
   if(V.name==='learn'){const c=$('.cdiv');if(c)c.outerHTML=divideHTML()}
@@ -972,12 +1295,16 @@ function vHome(){
    ${nm?'':`<div><input id="nm" placeholder="Hoe heet jij?" maxlength="20" autocomplete="off"> <button class="btn small orange" data-act="setname">Start</button></div>`}</div></section>`;
   if(!storageOk)h+=`<div class="notice">Let op: in dit venster kan je voortgang niet worden onthouden. Open de app in een gewoon browservenster.</div>`;
   if(S.round&&S.round.queue.filter(x=>Q[x.id]).length){
-    const R=S.round;const name=R.kind==='level'?LV[R.lvId].title:R.kind==='mix'?'Safari-mix':R.kind==='daily'?'Dagelijkse herhaling':'Fouten oefenen';
+    const R=S.round;const name=R.kind==='level'?LV[R.lvId].title:R.kind==='mix'?'Safari-mix':R.kind==='herhaal'?'Herhaal alles':R.kind==='daily'?'Dagelijkse herhaling':'Fouten oefenen';
     h+=`<div class="card resume row"><div class="grow"><b>Verder waar je was</b><div style="color:var(--muted)">${esc(name)}, vraag ${Math.min(R.idx+1,R.queue.length)} van ${R.queue.length}</div></div><button class="btn good" data-act="resume">Verder ▶</button></div>`;
   }
   h+=`<div class="card daily"><div class="em" aria-hidden="true">🧠</div><div class="grow"><b style="font-family:var(--display);font-size:1.15rem">Dagelijkse herhaling</b>
    <div style="color:var(--muted);font-size:.95rem">${seen===0?'Speel eerst een level. Daarna herhaal je hier op het juiste moment, zodat je het echt onthoudt.':due>0?`${due} vra${due>1?'gen staan':'ag staat'} klaar om op te frissen.`:'Alles is bij. Kom later terug!'}</div></div>
    <button class="btn ${due>0?'':'alt'}" data-act="daily" ${due>0?'':'disabled'}>Start</button></div>`;
+  const np=passedLv().length,hp=herhaalPool().length;
+  h+=`<div class="card hbtn"><div class="em" aria-hidden="true">🔁</div><div class="grow"><b style="font-family:var(--display);font-size:1.15rem">Herhaal alles</b>
+   <div style="color:var(--muted);font-size:.95rem">${np?`Open vragen over alles wat je hebt gehaald (${np} van de ${LEVELS.length} levels, ${hp} vragen). Typen of inspreken, geen meerkeuze.`:'Haal eerst een level. Daarna herhaal je hier alles wat je al kunt, met open vragen.'}</div>${S.herhaal.runs?`<small style="color:var(--muted);font-weight:700">${S.herhaal.runs}× gedaan · beste ${Math.round(S.herhaal.best*100)}%</small>`:''}</div>
+   <button class="btn orange" data-act="herhaal" ${np?'':'disabled'}>Start</button></div>`;
   h+=`<h2 class="sect">De wereldkaart</h2><div class="world">`;
   const SH=['0px','14%','26%','14%'];
   LEVELS.forEach((l,i)=>{
@@ -992,6 +1319,9 @@ function vHome(){
   const mixOpen=allPassed();
   h+=`<div class="dots" aria-hidden="true" style="--sh:0px"></div><button class="node boss" style="--lv:${MIX.color};--sh:0px" data-act="mix" ${mixOpen?'':'disabled'}><span class="bub" aria-hidden="true">${mixOpen?MIX.animal:'🔒'}</span>
    <span class="lab"><b>Safari-mix 🏆</b><small>${mixOpen?'Alle onderwerpen door elkaar, 20 vragen':'Haal alle 7 levels om te ontgrendelen'}</small>${S.mix.passes?`<small>beste ${Math.round(S.mix.best*100)}%</small>`:''}</span></button></div>`;
+  h+=`<h2 class="sect">Oefentoetsen 📝</h2>`;
+  if(!mixOpen)h+=`<div class="card">🔒 Haal alle ${LEVELS.length} levels om 4 oefentoetsen met open vragen te ontgrendelen. Je maakt eerst alle vragen en kijkt daarna samen na.</div>`;
+  else{h+=`<p style="color:var(--muted);margin:0 0 6px">Alleen open vragen. Maak eerst alles en kijk daarna samen na.</p><div class="tcards">${[0,1,2,3].map(n=>{const t=S.toets[n]||{};const prog=S.tr&&S.tr.n===n;const blocked=S.tr&&!prog;return `<button class="tcard ${prog?'prog':''}" data-act="toets" data-n="${n}" ${blocked?'disabled':''}><b>Oefentoets ${n+1}</b><small>${TOETSEN[n].length} open vragen</small><small>${prog?(S.tr.phase==='check'?'Verder met nakijken ▶':'Verder: vraag '+(S.tr.idx+1)+' ▶'):t.runs?'Beste '+Math.round(t.best*100)+'% · '+t.runs+'×':'Nog niet gemaakt'}</small></button>`}).join('')}</div>${S.tr?'<button class="btn small alt" data-act="tdrop">Lopende toets weggooien</button>':''}`}
   h+=`<h2 class="sect">Mijn dieren</h2><div class="collection">${LEVELS.map(l=>`<span class="${lvState(l.id).passed?'':'off'}" title="${l.aname}">${l.animal}</span>`).join('')}<span class="${S.mix.passes?'':'off'}" title="${MIX.aname}">${MIX.animal}</span></div>
   <p style="color:var(--muted);font-size:.9rem">Haal een level om het dier te verdienen. Je voortgang wordt in deze browser onthouden.</p>`;
   return h;
@@ -1039,6 +1369,7 @@ function vCards(){
 
 /* ---------- Vragen ---------- */
 function answerText(q){
+  if(q.t==='open')return q.ans;
   if(q.t==='say')return q.ans;
   if(q.t==='mc')return q.o[0];
   if(q.t==='tf')return q.a?'Waar':'Niet waar';
@@ -1052,7 +1383,7 @@ function vQuiz(){
   const it=R.queue[R.idx],q=Q[it.id],l=LV[q.lv];
   const pct=Math.round(100*R.idx/R.queue.length);
   const msg=it.again?'Probeer het nog een keer!':R.idx===0?'Succes!':'Je kunt dit!';
-  const typeTxt={say:'Spreek je antwoord in, of zeg het zelf hardop.',mc:'',tf:'Waar of niet waar?',order:'Tik de onderdelen in de goede volgorde.',match:'Tik links en dan rechts om te koppelen.',sort:'Kies bij elk onderdeel de goede groep.'}[q.t];
+  const typeTxt={open:'Typ je antwoord of spreek het in.',say:'Spreek je antwoord in, of zeg het zelf hardop.',mc:'',tf:'Waar of niet waar?',order:'Tik de onderdelen in de goede volgorde.',match:'Tik links en dan rechts om te koppelen.',sort:'Kies bij elk onderdeel de goede groep.'}[q.t];
   return `<div style="--lv:${l.color}">
   <div class="qtop"><button class="icon" data-act="home" aria-label="Stoppen en later verder gaan">✕</button><div class="bar lvbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><button class="chip" data-act="auto">${S.auto?'🔊 Auto aan':'🔇 Auto uit'}</button></div>
   <div class="mascot" id="mascot"><span class="m" aria-hidden="true">${l.animal}</span><div class="bubble" id="bubble">${msg}</div></div>
@@ -1074,6 +1405,7 @@ function setupQuestion(){
   if(q.t==='match'){let r=q.pairs.map((_,i)=>i),t=0;do{r=shuffle(r);t++}while(t<9&&r.every((v,i)=>v===i));cur.st={right:r,pair:{},sel:null};drawMatch()}
   if(q.t==='sort'){cur.st={ch:q.items.map(()=>-1)};drawSort()}
   if(q.t==='say'){drawSay()}
+  if(q.t==='open'){drawOpen()}
   if(S.auto)speakQuestion();
 }
 function speakQuestion(){
@@ -1149,12 +1481,12 @@ function answered(ok,given){
   if(ok){const cp=document.createElement('div');cp.className='coinpop';cp.textContent='+'+(it.again?5:10)+' 🪙';const qc=$('.qcard');if(qc){qc.appendChild(cp);setTimeout(()=>cp.remove(),1200)}}
   const m=$('#mascot');m.className='mascot '+(ok?'cheer':'oops');$('#bubble').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:OOPS[Math.floor(Math.random()*OOPS.length)];
   const last=R.idx>=R.queue.length-1;
-  const corr=ok?'':`<div class="corr">Het juiste antwoord:<br>${esc(answerText(q)).replace(/\n/g,'<br>')}</div>`;
+  const corr=(ok&&q.t!=='open')?'':`<div class="corr">${ok?'Modelantwoord':'Het juiste antwoord'}:<br>${esc(answerText(q)).replace(/\n/g,'<br>')}</div>`;
   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Goed zo! ✅':'Nog niet helemaal ❌'}</h3>${corr}<div>${esc(q.e)}</div>
    <div class="row"><button class="btn small alt" data-act="sayexp">🔊 Uitleg</button><button class="btn grow ${ok?'good':''}" data-act="next" id="nextb">${last?'Klaar ▶':'Volgende ▶'}</button></div></div>`;
   $('#chk').innerHTML='';
   const nb=$('#nextb');if(nb){nb.scrollIntoView({block:'nearest',behavior:'smooth'});nb.focus({preventScroll:true})}
-  if(S.auto)speak((ok?'Goed zo. ':'Het juiste antwoord is: '+(q.t==='mc'||q.t==='tf'?answerText(q)+'. ':''))+q.e);
+  if(S.auto)speak((ok?'Goed zo. ':'Het juiste antwoord is: '+(q.t==='mc'||q.t==='tf'||q.t==='open'?answerText(q)+'. ':''))+q.e);
 }
 function next(){
   const R=S.round;R.idx++;save();
@@ -1166,13 +1498,13 @@ function vResult(){
   const r=S.last;if(!r)return '<p>Geen resultaat.</p>';
   const pct=Math.round(r.pct*100);const isLv=r.kind==='level';const l=isLv?LV[r.lvId]:null;
   const col=isLv?l.color:MIX.color;
-  const wrong=r.log.filter(x=>!x.ok);
+  const wrong=r.log.filter(x=>!x.ok);const isOpenRound=r.kind==='herhaal';
   const byLd={};r.log.forEach(x=>{const ld=Q[x.id].ld;(byLd[ld]=byLd[ld]||{n:0,g:0});byLd[ld].n++;if(x.ok)byLd[ld].g++});
-  const title=r.kind==='level'||r.kind==='mix'?(r.passed?(r.newlyPassed?'Level gehaald!':'Gehaald!'):'Bijna er!'):'Goed geoefend!';
+  const title=r.kind==='level'||r.kind==='mix'||r.kind==='herhaal'?(r.passed?(r.newlyPassed?'Level gehaald!':'Gehaald!'):'Bijna er!'):'Goed geoefend!';
   const em=r.passed?(isLv?l.animal:MIX.animal):r.pct>=.5?'💪':'🌱';
   const need=Math.ceil(r.total*PASS);
   let sub='';
-  if(r.kind==='level'||r.kind==='mix')sub=r.passed?`Je hebt ${r.good} van de ${r.total} goed. ${isLv&&r.newlyPassed?`Je krijgt ${l.aname} in je verzameling!`:''}`:`Je hebt ${r.good} van de ${r.total} goed. Je hebt er ${need} nodig. Bekijk je fouten en probeer het nog een keer.`;
+  if(r.kind==='level'||r.kind==='mix'||r.kind==='herhaal')sub=r.passed?`Je hebt ${r.good} van de ${r.total} goed. ${isLv&&r.newlyPassed?`Je krijgt ${l.aname} in je verzameling!`:''}`:`Je hebt ${r.good} van de ${r.total} goed. Je hebt er ${need} nodig. Bekijk je fouten en probeer het nog een keer.`;
   else sub=`${r.good} van de ${r.total} goed bij de eerste poging.`;
   let h=`<div class="res" style="--lv:${col}"><div class="big-em" aria-hidden="true">${em}</div><h1>${title}</h1><div class="score">${r.good} / ${r.total}</div>
   ${(r.kind==='level')?starsHTML(starsFor(r.pct)):''}<p>${sub}</p>
@@ -1182,7 +1514,7 @@ function vResult(){
   h+='</div>';
   if(wrong.length){
     h+=`<h2 class="sect" style="text-align:left">Dit moet je nog even leren</h2>`;
-    wrong.forEach(x=>{const q=Q[x.id];h+=`<details class="miss" open><summary>${esc(q.q)}</summary><div class="ans">${esc(answerText(q)).replace(/\n/g,'<br>')}</div><div style="margin-top:6px">${esc(q.e)}</div></details>`});
+    wrong.forEach(x=>{const q=Q[x.id];h+=`<details class="miss" open><summary>${esc(q.q)}</summary>${figHTML(q)}<div class="ans">${esc(answerText(q)).replace(/\n/g,'<br>')}</div><div style="margin-top:6px">${esc(q.e)}</div></details>`});
   }else h+=`<div class="card" style="margin:12px 0">Alles in één keer goed! 🎉</div>`;
   h+=`<div class="btns">`;
   if(wrong.length)h+=`<button class="btn" data-act="redo">🔁 Oefen mijn fouten opnieuw</button>`;
@@ -1190,6 +1522,7 @@ function vResult(){
   if(isLv&&r.passed&&LV[r.lvId].num===LEVELS.length)h+=`<button class="btn good" data-act="home">Naar de Safari-mix 🦉</button>`;
   if(r.kind==='level')h+=`<button class="btn ${r.passed?'alt':''}" data-act="again" data-id="${r.lvId}">🎲 Nieuwe ronde</button>`;
   if(r.kind==='mix')h+=`<button class="btn alt" data-act="mix">🎲 Nieuwe mix</button>`;
+  if(r.kind==='herhaal')h+=`<button class="btn alt" data-act="herhaal">🎲 Nog een herhaalronde</button>`;
   if(r.kind==='level'&&!r.passed)h+=`<button class="btn alt" data-act="learnfrom" data-id="${r.lvId}">📖 Lees het leerblad nog even</button>`;
   h+=`<button class="btn alt" data-act="home">🏠 Terug naar de route</button></div></div>`;
   return h;
@@ -1282,7 +1615,7 @@ document.addEventListener('click',e=>{
     case 'readlearn':speak($('#learntext').innerText);break;
     case 'stop':stopSpeak();break;
     case 'say':speakQuestion();break;
-    case 'sayexp':speak((cur.q.t==='mc'||cur.q.t==='tf'?'Het juiste antwoord is: '+answerText(cur.q)+'. ':'')+cur.q.e);break;
+    case 'sayexp':speak((cur.q.t==='mc'||cur.q.t==='tf'||cur.q.t==='open'?'Het juiste antwoord is: '+answerText(cur.q)+'. ':'')+cur.q.e);break;
     case 'sayres':{const r=S.last;speak('Je had '+r.good+' van de '+r.total+' goed. '+(r.log.filter(x=>!x.ok).map(x=>Q[x.id].e).join(' ')));break}
     case 'mic':listen();break;
     case 'saymic':listenSay();break;
@@ -1311,16 +1644,19 @@ document.addEventListener('click',e=>{
     case 'tsound':S.sound=!S.sound;save();openSettings(false);if(S.sound)sfx.ok();break;
     case 'chname':S.name='';save();$('#modal').innerHTML='';V={name:'home'};render();break;
     case 'setname':{const v=($('#nm').value||'').trim();if(v){S.name=v.slice(0,20);save();render()}break}
+    default:openAct(a,t);
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='vsel'){S.voice=e.target.value;save();pickVoice();speak('Hoi! Zo klink ik. De celkern is het regelcentrum van de cel.')}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='nm'){const v=e.target.value.trim();if(v){S.name=v.slice(0,20);save();render()}}
-  if(V.name==='quiz'&&cur&&!cur.done&&!e.target.closest('input')){
+  if(V.name==='quiz'&&e.target.id==='ot'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();openCheck();return}
+  if(V.name==='quiz'&&cur&&!cur.done&&!e.target.closest('input,textarea')){
     if(cur.q.t==='mc'&&'1234'.includes(e.key)&&cur.opts[+e.key-1])mcAnswer(+e.key-1);
     if(cur.q.t==='tf'&&(e.key==='1'||e.key==='2'))tfAnswer(e.key==='1');
   }
   if(e.key==='Escape')$('#modal').innerHTML='';
 });
 render();
+
 </script></body></html>
