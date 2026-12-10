@@ -1,5 +1,6 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bio-Safari</title>
+<meta name="claude:search" content="Bio-Safari: oefen-app voor biologie met levels, open vragen, oefentoetsen en flitskaarten voor thema 1, 2 en 4 (skelet, botten, gewrichten, spieren).">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,8 +283,8 @@ select{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--li
 .openbox textarea{font:inherit;font-weight:700;font-size:1.05rem;width:100%;min-height:84px;resize:vertical;border-radius:16px;border:3px solid var(--line);padding:12px 14px;background:var(--card);color:var(--ink)}
 .openbox textarea:focus{outline:none;border-color:var(--sky)}
 .openbox .mic{font-size:1.2rem;padding:16px 20px}
-.openbox .mic.on{background:var(--bad);animation:pulse 1s infinite}
-@keyframes pulse{50%{transform:scale(1.03)}}
+.openbox .mic.on{background:var(--bad);animation:micpulse 1s infinite}
+@keyframes micpulse{50%{transform:scale(1.03)}}
 .given{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:8px;white-space:pre-wrap}
 .given small,.sayans small{display:block;color:var(--muted);font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
 .tnav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
@@ -304,9 +305,22 @@ select{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--li
 .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .judge .btn.no{background:var(--bad);box-shadow:0 5px 0 color-mix(in srgb,var(--bad) 60%,#000)}
 @media (max-width:480px){.tcards{grid-template-columns:1fr}}
+.themes{display:grid;gap:12px;margin-bottom:12px}
+.theme{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:#fff;border:3px solid var(--lv);border-radius:22px;padding:16px;box-shadow:0 6px 0 color-mix(in srgb,var(--lv) 55%,#000);font:inherit;color:var(--ink);cursor:pointer}
+.theme:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--lv) 55%,#000)}
+.theme .em{font-size:2.6rem}
+.theme b{display:block;font-family:var(--display);font-size:1.25rem}
+.theme small{display:block;color:var(--muted);font-weight:700;margin:2px 0}
+.theme .bar{display:block;margin:6px 0}
+.theme .go{font-size:1.6rem;color:var(--lv)}
+.illu svg.lab{max-height:none;max-width:none}
+.illu .cap{text-align:center;font:800 .95rem Nunito,sans-serif;color:var(--ink);margin-top:2px}
+.fig4+.fig4{margin-top:6px}
+.illu svg{max-width:340px;margin:0 auto;display:block}
 </style>
 </head><body>
 <div class="app"><div id="app"></div></div><div id="modal"></div><div id="rain" aria-hidden="true"></div><script>
+
 /* ===== Vragenbank Bio-Safari (periode 1, thema 1 en 2) ===== */
 const mc=(ld,q,ok,bad,e,x={})=>({t:'mc',ld,q,o:[ok,...bad],e,...x});
 const tf=(ld,q,a,e,x={})=>({t:'tf',ld,q,a,e,...x});
@@ -870,29 +884,794 @@ op('l7','2.5','Je verliest 3,5 kg huid per jaar, maar je huid wordt niet dunner.
 
 /* ---- Figuurvragen uit de meerkeuzebank, nu open (noem het aangewezen deel) ---- */
 const FIGALT={'celkern':['celkern','kern'],'celmembraan':['celmembraan','membraan'],'kernmembraan':['kernmembraan'],'kernplasma':['kernplasma'],'cytoplasma':['cytoplasma','celplasma'],'wervelkolom':['wervelkolom','wervels','ruggengraat'],'rib':['rib','ribben'],'long':['long','longen'],'holle ader':['holle ader']};
+/* ===== Figuren thema 4: skelet, wervelkolom, gewricht, spier, bot en kraakbeen, verbindingen ===== */
+const BONE='#f6efdc',BS='#b39b6d',TXT='font-family="Nunito,sans-serif" font-weight="800"';
+const bn=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b39b6d" stroke-width="${w+3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f6efdc" stroke-width="${w}" stroke-linecap="round"/>`;
+const mir=s=>`<g transform="translate(300 0) scale(-1 1)">${s}</g>`;
+const both=s=>s+mir(s);
+const blob=(d)=>`<path d="${d}" fill="#f6efdc" stroke="#b39b6d" stroke-width="2.5" stroke-linejoin="round"/>`;
+const ribs=()=>{let a='';for(let i=0;i<6;i++){const y=126+i*9;a+=`<path d="M146 ${y} Q ${96+i*3} ${y+4} ${106+i*3} ${y+32}" fill="none" stroke="#b39b6d" stroke-width="5" stroke-linecap="round"/><path d="M146 ${y} Q ${96+i*3} ${y+4} ${106+i*3} ${y+32}" fill="none" stroke="#f6efdc" stroke-width="2.5" stroke-linecap="round"/>`}return a};
+const SK={
+ schedel:{t:[150,30],side:'r',svg:`<ellipse cx="150" cy="40" rx="30" ry="32" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><circle cx="139" cy="42" r="6" fill="#8a7a55"/><circle cx="161" cy="42" r="6" fill="#8a7a55"/>`},
+ bovenkaak:{t:[150,66],side:'l',svg:`<path d="M134 61 h32 v9 q-16 6 -32 0z" fill="#f6efdc" stroke="#b39b6d" stroke-width="2.5"/>`},
+ onderkaak:{t:[150,86],side:'r',svg:`<path d="M133 74 Q150 98 167 74" fill="none" stroke="#b39b6d" stroke-width="8" stroke-linecap="round"/><path d="M133 74 Q150 98 167 74" fill="none" stroke="#f6efdc" stroke-width="4.5" stroke-linecap="round"/>`},
+ halswervel:{t:[150,102],side:'l',svg:[94,101,108].map(y=>`<rect x="143" y="${y}" width="14" height="6" rx="2.5" fill="#f6efdc" stroke="#b39b6d" stroke-width="2"/>`).join('')},
+ sleutelbeen:{t:[126,119],side:'l',svg:bn(150,118,104,121,5)+bn(150,118,196,121,5)},
+ schouderblad:{t:[99,142],side:'l',svg:blob('M92 126 L113 129 L99 161Z')+blob('M208 126 L187 129 L201 161Z')},
+ borstbeen:{t:[150,136],side:'r',svg:`<rect x="144" y="122" width="12" height="54" rx="5" fill="#f6efdc" stroke="#b39b6d" stroke-width="2.5"/>`},
+ rib:{t:[196,160],side:'r',svg:ribs()+mir(ribs())},
+ lendenwervel:{t:[150,206],side:'l',svg:[184,194,204,214,224].map(y=>`<rect x="141" y="${y}" width="18" height="8" rx="3" fill="#f6efdc" stroke="#b39b6d" stroke-width="2"/>`).join('')},
+ heupbeen:{t:[104,246],side:'l',svg:both(blob('M134 238 L118 220 Q92 226 92 258 Q108 276 130 268 L136 252Z'))},
+ heiligbeen:{t:[150,254],side:'r',svg:blob('M136 238 L164 238 L156 268 L144 268Z')},
+ staartbeen:{t:[150,277],side:'l',svg:blob('M146 270 L154 270 L152 285 L148 285Z')},
+ opperarmbeen:{t:[96,162],side:'l',svg:bn(104,126,88,198,8)+bn(196,126,212,198,8)},
+ spaakbeen:{t:[75,236],side:'l',svg:bn(82,203,70,268,4)+bn(218,203,230,268,4)},
+ ellepijp:{t:[215,236],side:'r',svg:bn(92,203,82,268,4)+bn(208,203,218,268,4)},
+ handwortelbeentjes:{t:[78,273],side:'l',svg:both([71,78,85].map(x=>`<circle cx="${x}" cy="273" r="5" fill="#f6efdc" stroke="#b39b6d" stroke-width="2"/>`).join(''))},
+ middenhandsbeentjes:{t:[77,290],side:'l',svg:both([67,74,81,88].map((x,i)=>bn(x,282,x-2-(i>2?-1:0),299,3)).join(''))},
+ vingerkootjes:{t:[77,313],side:'l',svg:both([65,72,79,86].map(x=>`<line x1="${x-2}" y1="303" x2="${x-4}" y2="324" stroke="#b39b6d" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 2.5"/>`).join(''))},
+ dijbeen:{t:[177,300],side:'r',svg:bn(128,262,122,340,10)+bn(172,262,178,340,10)},
+ knieschijf:{t:[122,347],side:'l',svg:both(`<circle cx="122" cy="347" r="8" fill="#f6efdc" stroke="#b39b6d" stroke-width="2.5"/>`)},
+ scheenbeen:{t:[178,384],side:'r',svg:bn(124,357,121,410,7)+bn(176,357,179,410,7)},
+ kuitbeen:{t:[111,384],side:'l',svg:bn(112,357,111,408,4)+bn(188,357,189,408,4)},
+ hielbeen:{t:[120,419],side:'l',svg:both(`<ellipse cx="120" cy="419" rx="10" ry="8" fill="#f6efdc" stroke="#b39b6d" stroke-width="2.5"/>`)},
+ voetwortelbeentjes:{t:[127,432],side:'l',svg:both([113,127].map(x=>`<circle cx="${x}" cy="432" r="6" fill="#f6efdc" stroke="#b39b6d" stroke-width="2"/>`).join(''))},
+ middenvoetsbeentjes:{t:[120,446],side:'l',svg:both([108,116,124,132].map(x=>bn(x,439,x,453,3)).join(''))},
+ teenkootjes:{t:[120,460],side:'l',svg:both([108,116,124,132].map(x=>`<line x1="${x}" y1="455" x2="${x}" y2="466" stroke="#b39b6d" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 2"/>`).join(''))}
+};
+const SKN={schedel:'schedelbeenderen',bovenkaak:'bovenkaak',onderkaak:'onderkaak',halswervel:'halswervel',sleutelbeen:'sleutelbeen',schouderblad:'schouderblad',borstbeen:'borstbeen',rib:'rib',lendenwervel:'lendenwervel',heupbeen:'heupbeen',heiligbeen:'heiligbeen',staartbeen:'staartbeen',opperarmbeen:'opperarmbeen',spaakbeen:'spaakbeen',ellepijp:'ellepijp',handwortelbeentjes:'handwortelbeentjes',middenhandsbeentjes:'middenhandsbeentjes',vingerkootjes:'vingerkootjes',dijbeen:'dijbeen',knieschijf:'knieschijf',scheenbeen:'scheenbeen',kuitbeen:'kuitbeen',hielbeen:'hielbeen',voetwortelbeentjes:'voetwortelbeentjes',middenvoetsbeentjes:'middenvoetsbeentjes',teenkootjes:'teenkootjes'};
+const pinkify=s=>s.replace(/stroke="#[0-9a-fA-F]+"/g,'stroke="#ff006e"');
+/* Lijst met namen naast een figuur (voor het leerblad) */
+function labelsSVG(P,N,keys,W){
+  const L=[],R=[];keys.forEach(k=>(P[k].side==='l'?L:R).push(k));
+  const place=(arr)=>{arr.sort((a,b)=>P[a].t[1]-P[b].t[1]);let last=-99;return arr.map(k=>{let y=Math.max(P[k].t[1],last+18);last=y;return [k,y]})};
+  let s='';
+  place(L).forEach(([k,y])=>{s+=`<line x1="-4" y1="${y-4}" x2="${P[k].t[0]}" y2="${P[k].t[1]}" stroke="#7a6a45" stroke-width="1"/><text x="-8" y="${y}" text-anchor="end" font-size="16" fill="#2b2118" ${TXT}>${N[k]}</text>`});
+  place(R).forEach(([k,y])=>{s+=`<line x1="${W+4}" y1="${y-4}" x2="${P[k].t[0]}" y2="${P[k].t[1]}" stroke="#7a6a45" stroke-width="1"/><text x="${W+8}" y="${y}" font-size="16" fill="#2b2118" ${TXT}>${N[k]}</text>`});
+  return s;
+}
+const VB=(hl,h,pad)=>hl==='_labels'?`${-(pad||150)} 0 ${300+2*(pad||150)} ${h+36}`:`0 0 300 ${h}`;
+function skelSVG(hl){
+  const keys=Object.keys(SK);
+  let s=`<svg class="${hl==='_labels'?'lab':''}" viewBox="${VB(hl,472,192)}" role="img" aria-label="Skelet van de mens">`;
+  const draw=['bovenkaak','schedel','onderkaak','halswervel','lendenwervel','heupbeen','heiligbeen','staartbeen','opperarmbeen','spaakbeen','ellepijp','handwortelbeentjes','middenhandsbeentjes','vingerkootjes','dijbeen','knieschijf','kuitbeen','scheenbeen','hielbeen','voetwortelbeentjes','middenvoetsbeentjes','teenkootjes','rib','borstbeen','sleutelbeen','schouderblad'];
+  const order=['schedel','bovenkaak','onderkaak',...draw.filter(k=>!['schedel','bovenkaak','onderkaak'].includes(k))];
+  order.forEach(k=>{s+=`<g>${SK[k].svg}</g>`});
+  if(hl==='_labels'){s+=labelsSVG(SK,SKN,keys,300)}
+  else if(hl&&SK[hl]){s+=`<g class="pulse" style="filter:drop-shadow(0 0 5px #ff006e)">${pinkify(SK[hl].svg)}</g>`+badge(SK[hl].t[0],SK[hl].t[1],SK[hl].side)}
+  return s+'</svg>';
+}
+/* Wervelkolom van opzij */
+const WKP=[[20,6],[80,16],[150,0],[225,-18],[300,0],[352,16],[400,2],[455,-16]];
+const wko=y=>{for(let i=0;i<WKP.length-1;i++){const a=WKP[i],b=WKP[i+1];if(y>=a[0]&&y<=b[0]){const u=(y-a[0])/(b[0]-a[0]),k=(1-Math.cos(Math.PI*u))/2;return a[1]+(b[1]-a[1])*k}}return WKP[WKP.length-1][1]};
+const WKS={hals:{n:7,c:'#4dabf7',y0:30,name:'halswervels',t:[150,'l']},borst:{n:12,c:'#51cf66',y0:138,name:'borstwervels',t:[150,'r']},lenden:{n:5,c:'#ffa94d',y0:318,name:'lendenwervels',t:[150,'l']}};
+function wkSVG(hl){
+  let s=`<svg class="${hl==='_labels'?'lab':''}" viewBox="${VB(hl,500)}" role="img" aria-label="Wervelkolom van opzij">`;
+  const parts={};
+  const add=(k,str)=>{parts[k]=(parts[k]||'')+str};
+  s+=`<ellipse cx="${150+wko(8)-6}" cy="12" rx="22" ry="14" fill="#f6efdc" stroke="#b39b6d" stroke-width="2.5"/>`;
+  ['hals','borst','lenden'].forEach(k=>{const g=WKS[k];for(let i=0;i<g.n;i++){const y=g.y0+i*15,x=150+wko(y+6),a=Math.atan2(wko(y+9)-wko(y+3),6)*57.3;add(k,`<rect x="${x-12}" y="${y}" width="24" height="12" rx="4" fill="${g.c}" stroke="#2b2118" stroke-width="1.2" transform="rotate(${a.toFixed(1)} ${x} ${y+6})"/>`)}});
+  add('heilig',`<path d="M${150+wko(398)-13} 396 L${150+wko(398)+13} 396 L${150+wko(440)+6} 446 L${150+wko(440)-6} 446Z" fill="#b197fc" stroke="#2b2118" stroke-width="1.2"/>`);
+  add('staart',`<path d="M${150+wko(448)-5} 448 L${150+wko(448)+5} 448 L${150+wko(470)} 474Z" fill="#f783ac" stroke="#2b2118" stroke-width="1.2"/>`);
+  const T={hals:[150+wko(84),84,'l'],borst:[150+wko(225),225,'r'],lenden:[150+wko(355),355,'l'],heilig:[150+wko(420),420,'r'],staart:[150+wko(462),462,'l']};
+  ['hals','borst','lenden','heilig','staart'].forEach(k=>{s+=`<g>${parts[k]}</g>`});
+  if(hl==='_labels'){
+    const N={hals:'7 halswervels',borst:'12 borstwervels',lenden:'5 lendenwervels',heilig:'heiligbeen',staart:'staartbeen'};
+    const P={};Object.keys(T).forEach(k=>P[k]={t:[T[k][0],T[k][1]],side:T[k][2]});
+    s+=labelsSVG(P,N,Object.keys(T),300);
+  }else if(hl==='S'){
+    let d='';for(let y=20;y<=470;y+=6)d+=(d?'L':'M')+(150+wko(y)+28).toFixed(1)+' '+y;
+    s+=`<path d="${d}" fill="none" stroke="#ff006e" stroke-width="3" stroke-dasharray="7 5"/><text x="262" y="250" ${TXT} font-size="12" fill="#c2255c" text-anchor="middle">dubbele</text><text x="262" y="264" ${TXT} font-size="12" fill="#c2255c" text-anchor="middle">S-vorm</text>`;
+  }else if(hl&&T[hl]){
+    s+=`<g class="pulse" style="filter:drop-shadow(0 0 6px #ff006e)">${parts[hl].replace(/stroke="#2b2118"/g,'stroke="#ff006e"').replace(/stroke-width="1.2"/g,'stroke-width="3"')}</g>`+badge(T[hl][0],T[hl][1],T[hl][2]);
+  }
+  return s+'</svg>';
+}
+/* Gewricht (doorsnede) */
+const GW={
+ kapsel:{t:[92,118],side:'l',svg:`<path d="M122 56 C 82 84, 80 128, 104 148 M178 56 C 218 84, 220 128, 196 148" fill="none" stroke="#c49a6c" stroke-width="5" stroke-linecap="round"/>`},
+ kapselbanden:{t:[218,100],side:'r',svg:`<path d="M126 44 C 60 80, 62 140, 100 160 M174 44 C 240 80, 238 140, 200 160" fill="none" stroke="#7b4a2a" stroke-width="7" stroke-linecap="round"/>`},
+ smeer:{t:[116,150],side:'l',svg:`<path d="M112 134 Q150 178 188 134 L196 146 Q150 188 104 146Z" fill="#ffe066" stroke="#e0a800" stroke-width="1.5"/>`},
+ kraakbeen:{t:[190,124],side:'r',svg:`<path d="M121 122 A30 30 0 0 0 179 122" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/><path d="M112 140 Q150 176 188 140" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>`},
+ kogel:{t:[150,92],side:'r',svg:`<rect x="136" y="14" width="28" height="64" rx="8" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><circle cx="150" cy="100" r="30" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`},
+ kom:{t:[112,196],side:'l',svg:`<path d="M96 150 Q96 134 106 120 L122 130 Q130 156 150 160 Q170 156 178 130 L194 120 Q204 134 204 150 L204 262 Q150 276 96 262Z" fill="#f6efdc" stroke="#b39b6d" stroke-width="3" stroke-linejoin="round"/>`}
+};
+const GWN={kapsel:'gewrichtskapsel',kapselbanden:'kapselbanden',smeer:'gewrichtssmeer',kraakbeen:'kraakbeen',kogel:'gewrichtskogel',kom:'gewrichtskom'};
+function gewSVG(hl){
+  let s=`<svg class="${hl==='_labels'?'lab':''}" viewBox="${VB(hl,280,170)}" role="img" aria-label="Doorsnede van een gewricht">`;
+  s+=`<path d="M122 56 C 82 84, 80 128, 104 148 L196 148 C 220 128, 218 84, 178 56Z" fill="#fff3bf" opacity=".85"/>`;
+  ['kapselbanden','kapsel','kom','smeer','kogel','kraakbeen'].forEach(k=>{s+=`<g>${GW[k].svg}</g>`});
+  if(hl==='_labels'){s+=labelsSVG(GW,GWN,Object.keys(GW),300)}
+  else if(hl&&GW[hl]){s+=`<g class="pulse" style="filter:drop-shadow(0 0 5px #ff006e)">${pinkify(GW[hl].svg)}</g>`+badge(GW[hl].t[0],GW[hl].t[1],GW[hl].side)}
+  return s+'</svg>';
+}
+/* Spier, pees en bot (arm van opzij) */
+const SP={
+ opperarm:{t:[70,120],side:'l',svg:`<rect x="58" y="40" width="22" height="146" rx="10" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`},
+ spaakbeen:{t:[196,188],side:'r',svg:`<rect x="70" y="178" width="170" height="14" rx="7" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`},
+ ellepijp:{t:[196,214],side:'r',svg:`<rect x="52" y="194" width="188" height="14" rx="7" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`},
+ biceps:{t:[124,110],side:'r',svg:`<path d="M82 62 C 120 70, 128 120, 104 172 L88 168 C 90 130, 84 96, 82 62Z" fill="#e03131" stroke="#8a1c1c" stroke-width="3"/>`},
+ triceps:{t:[40,110],side:'l',svg:`<path d="M56 62 C 26 80, 30 140, 52 196 L68 186 C 62 150, 66 100, 56 62Z" fill="#c92a2a" stroke="#8a1c1c" stroke-width="3"/>`},
+ pees:{t:[104,176],side:'r',svg:`<path d="M96 170 L112 178 M52 192 L46 204" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><path d="M96 170 L112 178 M52 192 L46 204" stroke="#9aa0a6" stroke-width="2.5" stroke-linecap="round" fill="none"/>`}
+};
+const SPN={opperarm:'opperarmbeen',spaakbeen:'spaakbeen',ellepijp:'ellepijp',biceps:'biceps',triceps:'triceps',pees:'pees'};
+function spierSVG(hl,pose){
+  let s=`<svg class="${hl==='_labels'?'lab':''}" viewBox="${VB(hl,250)}" role="img" aria-label="Spieren in de arm">`;
+  s+='<text x="150" y="16" text-anchor="middle" font-size="11" '+TXT+' fill="#7c2d12">ARM VAN OPZIJ</text>';
+  ['triceps','opperarm','ellepijp','spaakbeen','biceps','pees'].forEach(k=>{s+=`<g>${SP[k].svg}</g>`});
+  if(hl==='_labels'){s+=labelsSVG(SP,SPN,Object.keys(SP),300)}
+  else if(hl&&SP[hl]){s+=`<g class="pulse" style="filter:drop-shadow(0 0 5px #ff006e)">${pinkify(SP[hl].svg)}</g>`+badge(SP[hl].t[0],SP[hl].t[1],SP[hl].side)}
+  return s+'</svg>';
+}
+/* Bot- en kraakbeenweefsel (microscoop) */
+function weefSVG(kind,hl){
+  let s=`<svg class="${hl==='_labels'?'lab':''}" viewBox="${VB(hl,220)}" role="img" aria-label="${kind==='bot'?'Botweefsel':'Kraakbeenweefsel'} onder de microscoop">`;
+  s+=`<rect x="10" y="10" width="280" height="200" rx="16" fill="${kind==='bot'?'#fde8c8':'#d0ebff'}" stroke="#7a6a45" stroke-width="2"/>`;
+  const parts={};
+  if(kind==='kraak'){
+    parts.cel='';[[90,80],[120,100],[100,125],[200,70],[220,95],[190,100],[160,170],[185,150],[140,155]].forEach(([x,y])=>{parts.cel+=`<ellipse cx="${x}" cy="${y}" rx="15" ry="11" fill="#74c0fc" stroke="#1971c2" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="4" fill="#1971c2"/>`});
+    parts.stof=`<rect x="20" y="20" width="260" height="180" rx="10" fill="none" stroke="#339af0" stroke-width="3" stroke-dasharray="3 5"/>`;
+    const T={cel:[100,125,'l'],stof:[250,150,'r']};
+    s+=`<g>${parts.stof}</g><g>${parts.cel}</g>`;
+    if(hl==='_labels')s+=labelsSVG(Object.fromEntries(Object.keys(T).map(k=>[k,{t:[T[k][0],T[k][1]],side:T[k][2]}])),{cel:'kraakbeencellen',stof:'tussencelstof'},Object.keys(T),300);
+    else if(hl&&T[hl])s+=`<g class="pulse">${pinkify(parts[hl])}</g>`+badge(T[hl][0],T[hl][1],T[hl][2]);
+  }else{
+    parts.cel='';[0,1,2].forEach(i=>{[0,1,2,3,4,5].forEach(j=>{const a=j/6*Math.PI*2,r=[18,34,50][i]; parts.cel+=`<ellipse cx="${150+Math.cos(a+i)*r}" cy="${110+Math.sin(a+i)*r}" rx="7" ry="5" fill="#ffa94d" stroke="#d9480f" stroke-width="2"/>`})});
+    parts.kan=`<circle cx="150" cy="110" r="9" fill="#fa5252" stroke="#a61e1e" stroke-width="2.5"/>`;
+    parts.stof=`<circle cx="150" cy="110" r="62" fill="#fff9db" stroke="#c9a227" stroke-width="3" stroke-dasharray="3 5"/>`;
+    const T={kan:[150,110,'l'],cel:[184,134,'r'],stof:[212,110,'r']};
+    s+=`<g>${parts.stof}</g><g>${parts.cel}</g><g>${parts.kan}</g>`;
+    if(hl==='_labels')s+=labelsSVG(Object.fromEntries(Object.keys(T).map(k=>[k,{t:[T[k][0],T[k][1]],side:T[k][2]}])),{kan:'kanaaltje',cel:'botcellen',stof:'tussencelstof'},Object.keys(T),300);
+    else if(hl&&T[hl])s+=`<g class="pulse">${pinkify(parts[hl])}</g>`+badge(T[hl][0],T[hl][1],T[hl][2]);
+  }
+  return s+'</svg>';
+}
+/* Kalk en lijmstof tijdens het leven */
+function kalkSVG(){
+  const L=46,R=300,T=28,B=180,X=a=>L+(R-L)*a/100,Y=p=>B-(B-T)*p/100;
+  let s='<svg viewBox="0 0 330 232" role="img" aria-label="Lijngrafiek: kalk en lijmstof tijdens het leven">';
+  s+=`<text x="165" y="15" text-anchor="middle" font-size="12" ${TXT} fill="#2b2118">Botten tijdens het leven (schema)</text>`;
+  for(let p=0;p<=100;p+=20)s+=`<line x1="${L}" y1="${Y(p)}" x2="${R}" y2="${Y(p)}" stroke="#eadfc9"/><text x="${L-6}" y="${Y(p)+4}" text-anchor="end" font-size="10" fill="#2b2118" ${TXT}>${p}</text>`;
+  for(let a=0;a<=100;a+=20)s+=`<text x="${X(a)}" y="${B+14}" text-anchor="middle" font-size="10" fill="#2b2118" ${TXT}>${a}</text>`;
+  s+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#2b2118" stroke-width="2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#2b2118" stroke-width="2"/>`;
+  s+=`<text x="${(L+R)/2}" y="${B+30}" text-anchor="middle" font-size="11" ${TXT} fill="#2b2118">Leeftijd (jaar)</text><text transform="translate(11 ${(T+B)/2}) rotate(-90)" text-anchor="middle" font-size="11" ${TXT} fill="#2b2118">Hoeveelheid in het bot (%)</text>`;
+  const A=[[0,20],[10,35],[20,50],[40,62],[60,70],[80,76],[100,80]],Bp=[[0,70],[10,60],[20,48],[40,36],[60,28],[80,22],[100,18]];
+  const pl=(arr,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" points="${arr.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  s+=pl(A,'#e03131')+pl(Bp,'#1971c2');
+  s+=`<circle cx="${X(100)}" cy="${Y(80)}" r="11" fill="#e03131"/><text x="${X(100)}" y="${Y(80)+4.5}" text-anchor="middle" font-size="13" ${TXT} fill="#fff">A</text>`;
+  s+=`<circle cx="${X(100)}" cy="${Y(18)}" r="11" fill="#1971c2"/><text x="${X(100)}" y="${Y(18)+4.5}" text-anchor="middle" font-size="13" ${TXT} fill="#fff">B</text>`;
+  return s+'</svg>';
+}
+/* Vier beenverbindingen */
+function verbSVG(k){
+  const t=(x,y,tx)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" ${TXT} fill="#2b2118">${tx}</text>`;
+  let s='<svg viewBox="0 0 300 170" role="img" aria-label="Een beenverbinding">';
+  if(k==='vergroeid'){s+=`<path d="M110 14 L190 14 L170 150 L130 150Z" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`+[44,74,104].map(y=>`<line x1="${125-(y-44)/6}" y1="${y}" x2="${175+(y-44)/6}" y2="${y}" stroke="#d9c9a0" stroke-width="2" stroke-dasharray="3 4"/>`).join('')}
+  else if(k==='naad'){s+=`<path d="M20 30 L150 30 L142 60 L158 90 L142 120 L150 150 L20 150Z" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><path d="M280 30 L150 30 L142 60 L158 90 L142 120 L150 150 L280 150Z" fill="#efe3c3" stroke="#b39b6d" stroke-width="3"/>`}
+  else if(k==='kraak'){s+=`<rect x="14" y="50" width="110" height="70" rx="14" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><rect x="124" y="58" width="52" height="54" fill="#74c0fc" stroke="#1971c2" stroke-width="3"/><rect x="176" y="50" width="110" height="70" rx="14" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`}
+  else{s+=`<path d="M122 16 H178 V70 A28 28 0 0 1 122 70Z" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><circle cx="150" cy="82" r="26" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><path d="M104 96 Q104 80 112 74 L126 84 Q134 108 150 110 Q166 108 174 84 L188 74 Q196 80 196 96 V158 H104Z" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`}
+  return s+'</svg>';
+}
+/* Drie gewrichtstypen */
+function gtypeSVG(k){
+  let s='<svg viewBox="0 0 300 190" role="img" aria-label="Een type gewricht">';
+  const bone=(d)=>`<path d="${d}" fill="#f6efdc" stroke="#b39b6d" stroke-width="3" stroke-linejoin="round"/>`;
+  if(k==='kogel'){s+=bone('M138 14 H162 V80 H138Z')+`<circle cx="150" cy="96" r="24" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/>`+bone('M104 112 Q106 94 116 84 L130 98 Q140 120 150 120 Q160 120 170 98 L184 84 Q194 94 196 112 V176 H104Z')+`<path d="M62 80 A92 92 0 0 1 238 80" fill="none" stroke="#e03131" stroke-width="3" stroke-dasharray="6 4"/><path d="M62 40 L238 120" stroke="#1971c2" stroke-width="3" stroke-dasharray="6 4"/>`}
+  else if(k==='scharnier'){s+=bone('M40 70 H140 V120 H40Z')+bone('M150 40 H250 V90 H150Z')+`<circle cx="145" cy="95" r="12" fill="#adb5bd" stroke="#495057" stroke-width="3"/><path d="M200 130 A60 60 0 0 1 220 100" fill="none" stroke="#e03131" stroke-width="3"/><path d="M175 150 L205 150" stroke="#e03131" stroke-width="0"/><path d="M92 150 C 120 170, 170 170, 198 150" fill="none" stroke="#e03131" stroke-width="3"/>`}
+  else{s+=`<rect x="60" y="30" width="22" height="130" rx="10" fill="#f6efdc" stroke="#b39b6d" stroke-width="3"/><rect x="100" y="30" width="22" height="130" rx="10" fill="#efe3c3" stroke="#b39b6d" stroke-width="3" transform="rotate(-18 111 95)"/><path d="M170 60 A40 40 0 1 1 200 130" fill="none" stroke="#e03131" stroke-width="3"/><polygon points="200,130 188,128 196,118" fill="#e03131"/>`}
+  return s+'</svg>';
+}
+
+function fig4(f){
+  switch(f[0]){
+    case 'skel':return skelSVG(f[1]);case 'wk':return wkSVG(f[1]);case 'gew':return gewSVG(f[1]);case 'spier':return spierSVG(f[1]);
+    case 'weef':return weefSVG(f[1],f[2]);case 'kalk':return kalkSVG();case 'verb':return verbSVG(f[1]);case 'gtype':return gtypeSVG(f[1]);
+  }
+  return '';
+}
+/* ===== THEMA 4: Stevigheid en beweging ===== */
+Object.assign(LD,{
+ '4.1.1':'Delen van het lichaam',
+ '4.1.2':'De botten van het skelet',
+ '4.1.3':'De functies van het skelet',
+ 'hom':'Homologe botten',
+ '4.2.4':'Bouw van bot en kraakbeen',
+ '4.2.5':'Botten veranderen tijdens het leven',
+ '4.3.6':'Vier beenverbindingen',
+ '4.3.7':'De bouw van een gewricht',
+ '4.3.8':'Kogel-, scharnier- en rolgewricht',
+ '4.4.9':'De werking van spieren',
+ '4.4.10':'Bewuste en onbewuste spieren',
+ '4.5.11':'Spieren worden sterker door training',
+ '4.5.12':'Bewegen is gezond',
+ '4.6.13':'Goede lichaamshouding (havo)',
+ '4.7.14':'Blessures (havo)'
+});
+/* Skeletvragen worden automatisch gemaakt uit de figuur */
+const SKART={schedel:['de schedelbeenderen',['de bovenkaak','de onderkaak']],bovenkaak:['de bovenkaak',['de onderkaak','de schedelbeenderen']],onderkaak:['de onderkaak',['de bovenkaak','de schedelbeenderen']],
+ halswervel:['de halswervels',['de borstwervels','de lendenwervels']],lendenwervel:['de lendenwervels',['de borstwervels','de halswervels']],sleutelbeen:['het sleutelbeen',['het schouderblad','het borstbeen']],
+ schouderblad:['het schouderblad',['het sleutelbeen','de rib']],borstbeen:['het borstbeen',['het sleutelbeen','het heiligbeen']],rib:['de ribben',['het borstbeen','het schouderblad']],
+ heupbeen:['het heupbeen',['het heiligbeen','het dijbeen']],heiligbeen:['het heiligbeen',['het staartbeen','het heupbeen']],staartbeen:['het staartbeen',['het heiligbeen','de lendenwervels']],
+ opperarmbeen:['het opperarmbeen',['het dijbeen','de ellepijp']],spaakbeen:['het spaakbeen',['de ellepijp','het opperarmbeen']],ellepijp:['de ellepijp',['het spaakbeen','het opperarmbeen']],
+ handwortelbeentjes:['de handwortelbeentjes',['de middenhandsbeentjes','de vingerkootjes']],middenhandsbeentjes:['de middenhandsbeentjes',['de handwortelbeentjes','de vingerkootjes']],vingerkootjes:['de vingerkootjes',['de middenhandsbeentjes','de teenkootjes']],
+ dijbeen:['het dijbeen',['het opperarmbeen','het scheenbeen']],knieschijf:['de knieschijf',['het scheenbeen','het hielbeen']],scheenbeen:['het scheenbeen',['het kuitbeen','het dijbeen']],kuitbeen:['het kuitbeen',['het scheenbeen','het dijbeen']],
+ hielbeen:['het hielbeen',['de voetwortelbeentjes','de knieschijf']],voetwortelbeentjes:['de voetwortelbeentjes',['de middenvoetsbeentjes','het hielbeen']],middenvoetsbeentjes:['de middenvoetsbeentjes',['de voetwortelbeentjes','de teenkootjes']],teenkootjes:['de teenkootjes',['de middenvoetsbeentjes','de vingerkootjes']]};
+Object.assign(FIGALT,{'schedelbeenderen':['schedelbeenderen','schedelbeen','schedel'],'halswervels':['halswervel','halswervels'],'lendenwervels':['lendenwervel','lendenwervels'],'ribben':['rib','ribben'],'sleutelbeen':['sleutelbeen','sleutelbeenderen'],'heupbeen':['heupbeen','heupbeenderen','bekken'],'knieschijf':['knieschijf','knieschijven'],
+ 'gewrichtskapsel':['gewrichtskapsel','kapsel'],'kapselbanden':['kapselband','kapselbanden'],'gewrichtssmeer':['gewrichtssmeer','smeer'],'tussencelstof':['tussencelstof'],'kraakbeencellen':['kraakbeencel','kraakbeencellen'],'botcellen':['botcel','botcellen']});
+const SKGRP=['schedel','bovenkaak','onderkaak','halswervel','lendenwervel','sleutelbeen','schouderblad','borstbeen','rib','heupbeen','heiligbeen','staartbeen','opperarmbeen','spaakbeen','ellepijp','handwortelbeentjes','middenhandsbeentjes','vingerkootjes','dijbeen','knieschijf','scheenbeen','kuitbeen','hielbeen','voetwortelbeentjes','middenvoetsbeentjes','teenkootjes'];
+const skelQ=(k,e)=>mc('4.1.2','Welk bot wijst het pijltje aan?',SKART[k][0],SKART[k][1].concat([SKART[SKGRP[(SKGRP.indexOf(k)+7)%26]][0]]),e||('Dit is '+SKART[k][0]+'.'),{fig:['skel',k]});
+const sk4=ks=>ks.map(k=>skelQ(k));
+
+/* ---------- LEVEL M1: Het skelet ---------- */
+LEVELS.push({
+ id:'m1',th:'t4',num:1,code:'4.1',title:'Het skelet',sub:'Lichaamsdelen, functies en homologe botten',animal:'🦒',aname:'Gijs de giraf',color:'#e8590c',
+ learn:`<h3>Delen van het lichaam</h3>
+<p>Je lichaam bestaat uit drie delen: het <b>hoofd</b>, de <b>romp</b> en de <b>ledematen</b>. Ledematen zijn je <b>armen en benen</b>.</p>
+<div class="groups"><div class="grp"><b>Hoofd</b><span>🧠 schedel</span><span>😮 kaken</span></div><div class="grp"><b>Romp</b><span>🫁 borstkas</span><span>🦴 wervelkolom</span></div><div class="grp"><b>Ledematen</b><span>💪 armen</span><span>🦵 benen</span></div></div>
+<h3>Het skelet</h3>
+<p>Je <b>skelet</b> (geraamte) bestaat uit ongeveer <b>200 botten</b> (precies: 206). Samen heten ze het <b>beenderenstelsel</b>. Zoogdieren, dus ook mensen, hebben een <b>inwendig skelet</b> met een <b>wervelkolom</b>.</p>
+<h3>De vier functies van het skelet</h3>
+<div class="groups">
+ <div class="grp"><b>Stevigheid geven</b><span>🧍 je kunt rechtop staan</span></div>
+ <div class="grp"><b>Beweging mogelijk maken</b><span>💪 spieren zitten aan botten</span></div>
+ <div class="grp"><b>Bescherming geven</b><span>🫀 borstkas: hart en longen</span><span>🧠 schedel: hersenen</span></div>
+ <div class="grp"><b>Vorm geven</b><span>🙂 de schedel maakt je hoofd rond</span></div>
+</div>
+<div class="tip">🧠 <b>Eselsbruggetje:</b> <b>S-B-B-V</b>: Stevigheid, Beweging, Bescherming, Vorm.</div>
+<p>De <b>vorm</b> van een bot past bij zijn <b>functie</b>. De schedelbeenderen vormen samen een <b>holte</b>, zodat ze de hersenen kunnen beschermen. Aan veel botten zitten <b>uitsteeksels</b>, zodat er spieren aan vast kunnen zitten.</p>
+<h3>Homologe botten</h3>
+<p>Alle gewervelden (zoogdieren, vogels, reptielen, amfibieën en vissen) hebben <b>dezelfde voorouder</b>. Daarom hebben ze allemaal een skelet en lijken die skeletten op elkaar: ze hebben een <b>schedel</b>, een <b>wervelkolom</b> en <b>botten in de ledematen</b>. Botten die zo op elkaar lijken, noem je <b>homologe botten</b>.</p>
+<div class="fun">🐋 <b>Wist je dat?</b> De vin van een dolfijn, de vleugel van een vleermuis en jouw arm hebben dezelfde soort botten, alleen anders van vorm.</div>`,
+ cards:[
+  ['Uit welke drie delen bestaat het lichaam?','Hoofd, romp en ledematen.'],
+  ['Wat zijn ledematen?','De armen en de benen.'],
+  ['Hoeveel botten heeft een mens ongeveer?','Ongeveer 200 (206).'],
+  ['Hoe heten alle botten samen?','Het beenderenstelsel, ook wel skelet of geraamte.'],
+  ['Noem de vier functies van het skelet','Stevigheid geven, beweging mogelijk maken, bescherming geven en vorm geven.'],
+  ['Welke organen beschermt de borstkas?','Het hart en de longen.'],
+  ['Wat beschermen de schedelbeenderen?','De hersenen.'],
+  ['Waarom zitten er uitsteeksels aan botten?','Zodat er spieren aan vast kunnen zitten.'],
+  ['Wat zijn homologe botten?','Botten van verschillende gewervelden die op elkaar lijken, omdat ze dezelfde voorouder hebben.'],
+  ['Waarom hebben alle gewervelden een skelet dat op elkaar lijkt?','Ze hebben dezelfde voorouder.']
+ ],
+ qs:[
+  mc('4.1.1','Uit welke drie delen bestaat het lichaam van een mens?','hoofd, romp en ledematen',['hoofd, armen en benen','hoofd, buik en rug','romp, schedel en benen'],'Het lichaam heeft een hoofd, een romp en ledematen.',{pic:'🧍'}),
+  mc('4.1.1','Wat zijn ledematen?','de armen en de benen',['de armen en de romp','het hoofd en de nek','de handen en de voeten alleen'],'Ledematen zijn de armen en de benen.',{pic:'💪🦵'}),
+  sor('4.1.1','Bij welk lichaamsdeel hoort het?',['Hoofd','Romp','Ledematen'],[['schedel',0],['borstkas',1],['been',2],['wervelkolom',1],['arm',2],['onderkaak',0]],'Hoofd: schedel en kaken. Romp: borstkas en wervelkolom. Ledematen: armen en benen.',{pic:'🧍'}),
+  tf('4.1.1','Het skelet van een mens heeft ongeveer tweehonderd botten.',true,'Een mens heeft 206 botten.',{pic:'🦴'}),
+  mc('4.1.1','Hoe heten alle botten van het lichaam samen?','het beenderenstelsel',['het spierstelsel','het zenuwstelsel','de borstkas'],'Alle botten samen heten het beenderenstelsel (skelet of geraamte).',{pic:'💀'}),
+  tf('4.1.1','Mensen hebben een uitwendig skelet.',false,'Zoogdieren, dus ook mensen, hebben een inwendig skelet met een wervelkolom.',{pic:'🧍'}),
+  mc('4.1.3','Je kunt rechtop staan doordat je botten stevig zijn. Welke functie van het skelet is dat?','stevigheid geven',['bescherming geven','vorm geven','beweging mogelijk maken'],'Stevige botten zorgen dat je rechtop kunt staan.',{pic:'🧍'}),
+  mat('4.1.3','Koppel de functie van het skelet aan het voorbeeld.',[['Je kunt rechtop staan','stevigheid geven'],['Je kunt je arm buigen','beweging mogelijk maken'],['De borstkas om je longen','bescherming geven'],['Je hoofd is rond','vorm geven']],'Elke functie heeft zijn eigen voorbeeld.'),
+  mc('4.1.3','Welke organen worden door de borstkas beschermd?','het hart en de longen',['de hersenen','de maag en de darmen','de nieren'],'De ribben, het borstbeen en de borstwervels vormen de borstkas.',{pic:'🫀🫁'}),
+  mc('4.1.3','Wat beschermen de schedelbeenderen?','de hersenen',['het hart','de longen','de ogen alleen'],'De schedel vormt een holte rond de hersenen.',{pic:'🧠'}),
+  tf('4.1.3','Aan de botten zitten spieren vast, waarmee je ze kunt bewegen.',true,'Spieren zitten vast aan botten. Zo kun je bewegen.',{pic:'💪'}),
+  mc('4.1.3','De schedelbeenderen vormen samen een holte. Waarom is dat handig?','Zo kunnen ze de hersenen beschermen',['Zo is de schedel lichter','Zo kunnen er spieren aan vast','Zo kun je beter horen'],'De vorm van een bot heeft te maken met zijn functie.',{pic:'🧠'}),
+  mc('4.1.3','Veel botten hebben uitsteeksels. Waarvoor is dat handig?','Er kunnen spieren aan vast zitten',['Ze beschermen de hersenen','Ze maken de botten lichter','Ze maken het bot buigzamer'],'Aan uitsteeksels zitten spieren vast.',{pic:'🦴'}),
+  sor('4.1.3','Bij welke functie van het skelet hoort het?',['Stevigheid','Beweging','Bescherming','Vorm'],[['rechtop staan',0],['lopen en rennen',1],['hersenen beveiligen',2],['ronde schedel',3],['hart en longen omsluiten',2]],'Stevigheid, beweging, bescherming en vorm zijn de vier functies.',{pic:'🦴'}),
+  tf('4.1.3','De vorm van een bot heeft niets te maken met zijn functie.',false,'De vorm van het skelet en de botten past bij hun functie.',{pic:'🦴'}),
+  say('4.1.3','Noem de vier functies van het skelet. Zeg het hardop.','Stevigheid geven, beweging mogelijk maken, bescherming geven en vorm geven.',[['stevig'],['beweg'],['beschermi','bescherm'],['vorm']],'S-B-B-V: Stevigheid, Beweging, Bescherming, Vorm.',{pic:'🗣️'}),
+  say('4.1.1','Uit welke delen bestaat het lichaam? Zeg het hardop.','Hoofd, romp en ledematen.',[['hoofd'],['romp'],['ledema']],'Hoofd, romp en ledematen (armen en benen).',{pic:'🗣️'}),
+  mc('hom','Wat zijn homologe botten?','botten van verschillende gewervelden die op elkaar lijken',['botten die altijd precies even groot zijn','botten die aan elkaar vastgegroeid zijn','botten van planten'],'Homologe botten komen bij verschillende gewervelden voor en lijken op elkaar.',{pic:'🐋🦇🧍'}),
+  mc('hom','Waarom lijken de skeletten van gewervelden op elkaar?','Ze hebben dezelfde voorouder',['Ze eten hetzelfde','Ze leven op hetzelfde plekje','Het is toeval'],'Alle gewervelden stammen af van dezelfde voorouder.',{pic:'🦎🐦🐕'}),
+  tf('hom','Een mens, een vleermuis en een dolfijn hebben botten in hun ledematen die op elkaar lijken.',true,'Dat zijn homologe botten.',{pic:'🐬🦇'}),
+  mc('hom','Welke twee delen hebben alle gewervelden gemeen?','een schedel en een wervelkolom',['een schedel en een staart','een borstkas en vleugels','vingers en tenen'],'Alle gewervelden hebben een schedel, een wervelkolom en botten in de ledematen.',{pic:'🦴'})
+ ]
+});
+Object.assign(FIGALT,{'gewrichtskom':['gewrichtskom','kom'],'gewrichtskogel':['gewrichtskogel','kogel'],'kraakbeen':['kraakbeen','kraakbeenlaag','kraakbeenlaagje'],'pees':['pees','pezen'],'biceps':['biceps','armbuigspier'],'triceps':['triceps','armstrekspier']});
+
+/* ---------- LEVEL M2: De botten ---------- */
+LEVELS.push({
+ id:'m2',th:'t4',num:2,code:'4.1',title:'De botten',sub:'Alle botten van het skelet benoemen',animal:'🐅',aname:'Tijn de tijger',color:'#1971c2',
+ learn:`<h3>Het skelet van de mens</h3>
+<p>Bekijk de figuur goed. Dit zijn de botten die je moet kennen.</p>
+<div class="fig4" data-f="skel|_labels"></div>
+<h3>Hoofd en romp</h3>
+<ul><li>De <b>schedelbeenderen</b> met de <b>bovenkaak</b> en de <b>onderkaak</b> vormen de schedel.</li>
+<li>De <b>wervelkolom</b> (ruggengraat) bestaat uit <b>halswervels</b>, <b>borstwervels</b> en <b>lendenwervels</b>. Daarna volgt het <b>heiligbeen</b> met daaraan het <b>staartbeen</b> (stuitje).</li>
+<li>De <b>borstkas</b> = borstwervels + <b>ribben</b> + <b>borstbeen</b>.</li></ul>
+<div class="fig4" data-f="wk|_labels"></div>
+<h3>Gordels</h3>
+<div class="groups">
+ <div class="grp"><b>Borstkas</b><span>borstwervels</span><span>ribben</span><span>borstbeen</span></div>
+ <div class="grp"><b>Schoudergordel</b><span>schouderbladen</span><span>sleutelbeenderen</span></div>
+ <div class="grp"><b>Bekkengordel (bekken)</b><span>heupbeenderen</span><span>heiligbeen</span></div>
+</div>
+<div class="tip">🧠 Het <b>heiligbeen</b> zit in de wervelkolom én in de bekkengordel.</div>
+<h3>Armen en benen</h3>
+<div class="groups">
+ <div class="grp"><b>Arm</b><span>opperarmbeen</span><span>spaakbeen + ellepijp</span><span>handwortelbeentjes</span><span>middenhandsbeentjes</span><span>vingerkootjes</span></div>
+ <div class="grp"><b>Been</b><span>dijbeen</span><span>knieschijf</span><span>scheenbeen + kuitbeen</span><span>voetwortelbeentjes (met hielbeen)</span><span>middenvoetsbeentjes</span><span>teenkootjes</span></div>
+</div>
+<div class="tip">🧠 <b>Ezelsbruggetje:</b> bij de pols zit de <b>ellepijp</b> aan de kant van de <b>pink</b>. De botten in de armen en benen lijken op elkaar (opperarmbeen ↔ dijbeen, onderarm ↔ onderbeen).</div>`,
+ cards:[
+  ['Uit welke delen bestaat de wervelkolom?','Halswervels, borstwervels en lendenwervels (daarna heiligbeen en staartbeen).'],
+  ['Wat zit er aan het heiligbeen vast?','Het staartbeen (stuitje).'],
+  ['Uit welke botten bestaat de borstkas?','Borstwervels, ribben en borstbeen.'],
+  ['Uit welke botten bestaat de schoudergordel?','Schouderbladen en sleutelbeenderen.'],
+  ['Uit welke botten bestaat de bekkengordel?','Heupbeenderen en heiligbeen.'],
+  ['Welk bot zit in de wervelkolom én in de bekkengordel?','Het heiligbeen.'],
+  ['Aan welke wervels zitten de ribben vast?','Aan de borstwervels.'],
+  ['Uit welke botten bestaat een arm?','Opperarmbeen, spaakbeen, ellepijp en de botten van de hand.'],
+  ['Uit welke botten bestaat een been?','Dijbeen, scheenbeen, kuitbeen en de botten van de voet.'],
+  ['Hoe onthoud je welk bot de ellepijp is?','Bij de pols zit de ellepijp aan de kant van de pink.'],
+  ['Noem de botten van de hand van de pols naar de vingers','Handwortelbeentjes, middenhandsbeentjes en vingerkootjes.'],
+  ['Noem de botten van de voet van de enkel naar de tenen','Voetwortelbeentjes (met het hielbeen), middenvoetsbeentjes en teenkootjes.']
+ ],
+ qs:[
+  ...sk4(SKGRP),
+  mc('4.1.2','Uit welke botten bestaat de schoudergordel?','de schouderbladen en de sleutelbeenderen',['de ribben en het borstbeen','de heupbeenderen en het heiligbeen','het opperarmbeen en het spaakbeen'],'Schoudergordel: schouderbladen + sleutelbeenderen.',{pic:'🦴'}),
+  mc('4.1.2','Uit welke botten bestaat de bekkengordel?','de heupbeenderen en het heiligbeen',['de schouderbladen en de sleutelbeenderen','de ribben en de borstwervels','het dijbeen en de knieschijf'],'Bekkengordel: heupbeenderen + heiligbeen.',{pic:'🦴'}),
+  mc('4.1.2','Uit welke botten bestaat de borstkas?','borstwervels, ribben en borstbeen',['halswervels, ribben en schouderblad','lendenwervels, ribben en heupbeen','sleutelbeen, schouderblad en borstbeen'],'De borstkas bestaat uit borstwervels, ribben en borstbeen.',{pic:'🫁'}),
+  mc('4.1.2','Welk bot komt voor in de wervelkolom én in de bekkengordel?','het heiligbeen',['het staartbeen','het borstbeen','het heupbeen'],'Het heiligbeen zit tussen de lendenwervels en het staartbeen en hoort ook bij het bekken.',{pic:'🦴'}),
+  mc('4.1.2','Aan welke wervels zitten de ribben vast?','de borstwervels',['de halswervels','de lendenwervels','het heiligbeen'],'Ribben zitten vast aan de borstwervels.',{pic:'🫁'}),
+  mc('4.1.2','Waaruit bestaat de wervelkolom?','halswervels, borstwervels, lendenwervels, heiligbeen en staartbeen',['alleen halswervels','schedel, ribben en borstbeen','sleutelbeen en schouderblad'],'De wervelkolom loopt van de schedel tot het staartbeen.',{pic:'🦴'}),
+  ord('4.1.2','Zet de delen van de wervelkolom van boven naar beneden.',['halswervels','borstwervels','lendenwervels','heiligbeen','staartbeen'],'Van boven naar beneden: hals, borst, lenden, heiligbeen, staartbeen.',{fig:['wk','']}),
+  ord('4.1.2','Zet de botten van de arm van boven naar beneden.',['opperarmbeen','spaakbeen en ellepijp','handwortelbeentjes','middenhandsbeentjes','vingerkootjes'],'Van schouder naar vingertop.',{pic:'💪'}),
+  ord('4.1.2','Zet de botten van het been van boven naar beneden.',['dijbeen','knieschijf','scheenbeen en kuitbeen','voetwortelbeentjes','middenvoetsbeentjes','teenkootjes'],'Van heup naar teentop.',{pic:'🦵'}),
+  mc('4.1.2','Bij de pols zit welk bot aan de kant van de pink?','de ellepijp',['het spaakbeen','het opperarmbeen','het kuitbeen'],'Ezelsbruggetje: bij de pols zit de ellepijp aan de kant van de pink.',{pic:'🤙'}),
+  mat('4.1.2','Koppel het bot aan zijn plek.',[['sleutelbeen','schoudergordel'],['ribben','borstkas'],['heiligbeen','wervelkolom en bekken'],['hielbeen','voet']],'Weet jij waar elk bot zit?'),
+  sor('4.1.2','Zit het bot in een arm of in een been?',['Arm','Been'],[['opperarmbeen',0],['dijbeen',1],['spaakbeen',0],['scheenbeen',1],['ellepijp',0],['kuitbeen',1]],'De botten in armen en benen lijken op elkaar: opperarmbeen ↔ dijbeen, spaakbeen/ellepijp ↔ scheenbeen/kuitbeen.',{pic:'💪🦵'}),
+  say('4.1.2','Noem de drie soorten wervels in de wervelkolom. Zeg het hardop.','Halswervels, borstwervels en lendenwervels.',[['halswervel'],['borstwervel'],['lendenwervel']],'Daarna volgen het heiligbeen en het staartbeen.',{pic:'🗣️'}),
+  say('4.1.2','Noem de botten van de arm. Zeg het hardop.','Opperarmbeen, spaakbeen, ellepijp en de botten van de hand.',[['opperarm'],['spaakbeen'],['ellepijp'],['hand']],'De arm heeft vier delen: opperarmbeen, spaakbeen, ellepijp en handbotten.',{pic:'🗣️',min:3})
+ ]
+});
+
+/* ---------- LEVEL M3: Bot en kraakbeen ---------- */
+LEVELS.push({
+ id:'m3',th:'t4',num:3,code:'4.2',title:'Bot en kraakbeen',sub:'Bouw van botten en wat er met botten gebeurt',animal:'🦈',aname:'Hannie de haai',color:'#0b7285',
+ learn:`<h3>Twee soorten weefsel in je skelet</h3>
+<p>In je skelet zitten twee soorten weefsel: <b>botweefsel</b> en <b>kraakbeenweefsel</b>. Bij allebei liggen de cellen in <b>tussencelstof</b>.</p>
+<div class="groups">
+ <div class="grp"><b>Kraakbeenweefsel</b><span>stevig en heel buigzaam</span><span>cellen in groepjes</span><span>elastische tussencelstof</span><span>veel lijmstof (collageen)</span></div>
+ <div class="grp"><b>Botweefsel</b><span>heel stevig en een beetje buigzaam</span><span>cellen in kringen rond kanaaltjes</span><span>kalk: hardheid</span><span>lijmstof: buigzaamheid</span></div>
+</div>
+<div class="fig4" data-f="weef|kraak|_labels"></div>
+<div class="fig4" data-f="weef|bot|_labels"></div>
+<h3>Kalk en lijmstof testen</h3>
+<ul><li><b>Zoutzuur lost kalk op.</b> Een bot in zoutzuur wordt buigzaam, als rubber.</li><li><b>Lijmstof verbrandt in een vlam.</b> Een verbrand bot is hard maar brokkelig en breekt snel.</li></ul>
+<h3>Botten veranderen tijdens je leven</h3>
+<p>Tijdens het leven neemt de hoeveelheid <b>lijmstof af</b> en de hoeveelheid <b>kalk toe</b>.</p>
+<div class="fig4" data-f="kalk"></div>
+<p><b>A</b> = kalk (neemt toe), <b>B</b> = lijmstof (neemt af).</p>
+<ul><li><b>Baby’s</b>: botten bestaan vooral uit kraakbeenweefsel. Tussen de schedelbeenderen zijn ruimten: de <b>fontanellen</b>.</li>
+<li>Bij het ouder worden verandert kraakbeen in botweefsel. De fontanellen groeien dicht.</li>
+<li><b>Kinderen</b>: veel lijmstof en weinig kalk (buigzaam). <b>Ouderen</b>: weinig lijmstof en veel kalk (stevig, maar brozer).</li></ul>
+<h3>Waar zit kraakbeen bij volwassenen?</h3>
+<p>👂 in de oorschelp · 👃 in de neus · 🫁 tussen de ribben en het borstbeen · 🦴 tussen de wervels · 🦵 in gewrichten</p>
+<div class="fun">🦈 <b>Wist je dat?</b> Het hele skelet van een haai bestaat uit kraakbeen.</div>`,
+ cards:[
+  ['Welke twee weefsels zitten in het skelet?','Botweefsel en kraakbeenweefsel.'],
+  ['Hoe is kraakbeenweefsel?','Stevig en heel buigzaam.'],
+  ['Hoe liggen kraakbeencellen in het weefsel?','In groepjes bij elkaar in elastische tussencelstof.'],
+  ['Wat is collageen?','Lijmstof. Kraakbeen bevat er veel van.'],
+  ['Hoe is botweefsel?','Heel stevig en een beetje buigzaam.'],
+  ['Hoe liggen de botcellen?','In kringen rondom kanaaltjes in de tussencelstof.'],
+  ['Wat geeft botten hardheid?','Kalk in de tussencelstof.'],
+  ['Wat geeft botten buigzaamheid?','Lijmstof in de tussencelstof.'],
+  ['Wat lost kalk op?','Zoutzuur.'],
+  ['Wat verbrandt in een vlam?','Lijmstof.'],
+  ['Wat gebeurt er met kalk en lijmstof tijdens het leven?','De hoeveelheid kalk neemt toe en de hoeveelheid lijmstof neemt af.'],
+  ['Waaruit bestaan de botten van een baby vooral?','Uit kraakbeenweefsel.'],
+  ['Wat zijn fontanellen?','Ruimten tussen de schedelbeenderen van een baby. Ze groeien later dicht.'],
+  ['Waar zit kraakbeen bij volwassenen?','Oorschelp, neus, tussen ribben en borstbeen, tussen wervels en in gewrichten.']
+ ],
+ qs:[
+  mc('4.2.4','Welke twee weefsels vind je in het skelet?','botweefsel en kraakbeenweefsel',['botweefsel en spierweefsel','kraakbeenweefsel en zenuwweefsel','spierweefsel en bindweefsel'],'Het skelet heeft botweefsel en kraakbeenweefsel.',{pic:'🦴'}),
+  mc('4.2.4','Welk weefsel is stevig en heel buigzaam?','kraakbeenweefsel',['botweefsel','spierweefsel','zenuwweefsel'],'Kraakbeen is stevig en heel buigzaam. Bot is heel stevig en maar een beetje buigzaam.',{pic:'👂'}),
+  mc('4.2.4','Wat zorgt ervoor dat botweefsel hard is?','kalk in de tussencelstof',['lijmstof in de tussencelstof','bloed','spieren'],'Kalk geeft stevigheid (hardheid).',{pic:'🦴'}),
+  mc('4.2.4','Wat zorgt ervoor dat botten een beetje buigzaam zijn?','lijmstof in de tussencelstof',['kalk in de tussencelstof','zoutzuur','de botcellen'],'Lijmstof geeft buigzaamheid.',{pic:'🦴'}),
+  mc('4.2.4','Hoe liggen de botcellen in botweefsel?','in kringen rondom kanaaltjes',['in groepjes in elastische tussencelstof','in lange draden','los van elkaar in vloeistof'],'Botcellen liggen in kringen rond kanaaltjes. Kraakbeencellen liggen in groepjes.',{fig:['weef','bot','']}),
+  mc('4.2.4','Hoe liggen de cellen in kraakbeenweefsel?','in groepjes in elastische tussencelstof',['in kringen rondom kanaaltjes','in rijen als bakstenen','in lange vezels'],'Kraakbeencellen liggen in groepjes bij elkaar.',{fig:['weef','kraak','']}),
+  mat('4.2.4','Koppel de stof aan wat zij doet of wat er gebeurt.',[['kalk','geeft hardheid'],['lijmstof','geeft buigzaamheid'],['zoutzuur','lost kalk op'],['een vlam','verbrandt lijmstof']],'Kalk = stevig. Lijmstof = buigzaam. Zoutzuur lost kalk op. Een vlam verbrandt lijmstof.'),
+  mc('4.2.4','Je legt een bot in zoutzuur. Wat gebeurt er?','Het bot wordt buigzaam, omdat de kalk oplost',['Het bot wordt harder','Het bot lost helemaal op','Er gebeurt niets'],'Zonder kalk blijft alleen lijmstof over: het bot wordt rubberachtig.',{pic:'🧪🦴'}),
+  mc('4.2.4','Je verbrandt een bot in een vlam. Wat gebeurt er met het bot?','Het wordt brokkelig, omdat de lijmstof verbrandt',['Het wordt buigzaam','Het wordt zachter','Het smelt'],'Zonder lijmstof blijft alleen kalk over: hard maar brokkelig.',{pic:'🔥🦴'}),
+  tf('4.2.4','Kraakbeen bevat veel lijmstof (collageen).',true,'Daarom is kraakbeen zo buigzaam.',{pic:'👃'}),
+  tf('4.2.4','Kraakbeenweefsel is harder dan botweefsel.',false,'Botweefsel is harder door de kalk. Kraakbeen is buigzamer.',{pic:'🦴'}),
+  mc('4.2.5','Wat gebeurt er tijdens het leven met de hoeveelheid kalk en lijmstof in botten?','kalk neemt toe en lijmstof neemt af',['kalk neemt af en lijmstof neemt toe','allebei nemen ze toe','er verandert niets'],'Oude botten hebben meer kalk en minder lijmstof.',{fig:['kalk']}),
+  mc('4.2.5','Kijk naar de grafiek. Welke lijn laat de kalk zien?','lijn A, want die gaat omhoog',['lijn B, want die gaat omlaag','lijn A, want die gaat omlaag','geen van beide'],'Kalk neemt toe tijdens het leven, dus lijn A. Lijn B is de lijmstof.',{fig:['kalk']}),
+  mc('4.2.5','Waaruit bestaan de botten van een baby vooral?','kraakbeenweefsel',['kalk','spierweefsel','botweefsel alleen'],'Bij het ouder worden verandert kraakbeen in botweefsel.',{pic:'👶'}),
+  mc('4.2.5','Hoe heten de ruimten tussen de schedelbeenderen van een baby?','fontanellen',['kapselbanden','gewrichten','kanaaltjes'],'Fontanellen groeien dicht bij het ouder worden.',{pic:'👶'}),
+  tf('4.2.5','De fontanellen van een baby groeien later dicht.',true,'Kraakbeen verandert in botweefsel en de ruimten sluiten.',{pic:'👶'}),
+  sor('4.2.5','Is het een kind of een oudere?',['Kind','Oudere'],[['veel lijmstof',0],['veel kalk',1],['weinig kalk',0],['weinig lijmstof',1]],'Kinderen: veel lijmstof, weinig kalk. Ouderen: weinig lijmstof, veel kalk.',{pic:'🧒👴'}),
+  mc('4.2.5','Wie breekt een bot eerder: een kind of een oudere?','een oudere, want de botten hebben veel kalk en zijn brozer',['een kind, want de botten zijn zacht','allebei even snel','niemand, botten breken niet'],'Veel kalk maakt botten stevig maar minder buigzaam.',{pic:'🧒👴'}),
+  sor('4.2.5','Zit er kraakbeen op deze plek bij een volwassene?',['Ja, kraakbeen','Nee, geen kraakbeen'],[['oorschelp',0],['neus',0],['tussen de wervels',0],['dijbeen (midden)',1],['tussen ribben en borstbeen',0]],'Kraakbeen zit in oorschelp, neus, tussen ribben en borstbeen, tussen wervels en in gewrichten.',{pic:'👂'}),
+  say('4.2.4','Wat geeft botweefsel hardheid en wat geeft het buigzaamheid? Zeg het hardop.','Kalk geeft hardheid en lijmstof geeft buigzaamheid.',[['kalk'],['lijm']],'Kalk = hard, lijmstof = buigzaam.',{pic:'🗣️'}),
+  say('4.2.5','Noem vier plaatsen waar bij een volwassene kraakbeen zit. Zeg het hardop.','Oorschelp, neus, tussen de ribben en het borstbeen, tussen de wervels, in gewrichten.',[['oorschelp','oor','oren'],['neus'],['ribben','rib','borstbeen'],['wervel'],['gewricht']],'Oorschelp, neus, tussen ribben en borstbeen, tussen wervels en in gewrichten.',{pic:'🗣️',min:4})
+ ]
+});
+
+/* ---------- LEVEL M4: Verbindingen en gewrichten ---------- */
+LEVELS.push({
+ id:'m4',th:'t4',num:4,code:'4.3',title:'Beenverbindingen',sub:'Vier verbindingen, het gewricht en drie typen',animal:'🦘',aname:'Kiki de kangoeroe',color:'#7048e8',
+ learn:`<h3>Vier beenverbindingen</h3>
+<div class="groups">
+ <div class="grp"><b>Geen beweging mogelijk</b><span>🧩 <b>vergroeid</b>: heiligbeen en staartbeen</span><span>🧵 <b>naad</b>: tussen de schedelbeenderen</span></div>
+ <div class="grp"><b>Wel beweging mogelijk</b><span>🛟 <b>kraakbeen</b>: een beetje beweging (tussen ribben en borstbeen)</span><span>⚙️ <b>gewricht</b>: veel beweging (bijvoorbeeld in de hand)</span></div>
+</div>
+<div class="fig4" data-f="verb|vergroeid" data-cap="Vergroeid: geen beweging"></div>
+<div class="fig4" data-f="verb|naad" data-cap="Naad: geen beweging"></div>
+<div class="fig4" data-f="verb|kraak" data-cap="Kraakbeen: een beetje beweging"></div>
+<div class="fig4" data-f="verb|gewricht" data-cap="Gewricht: veel beweging"></div>
+<h3>De bouw van een gewricht</h3>
+<p>Bij een gewricht draait de <b>gewrichtskogel</b> in de <b>gewrichtskom</b>.</p>
+<div class="fig4" data-f="gew|_labels"></div>
+<ul><li><b>Kraakbeenlaagjes</b> op de botten gaan <b>slijtage</b> tegen en maken de beweging <b>soepeler</b>.</li>
+<li>Het <b>gewrichtskapsel</b> houdt de botten op hun plaats en geeft <b>gewrichtssmeer</b> af, zodat de botten soepel bewegen.</li>
+<li><b>Kapselbanden</b> zijn extra versteviging om het gewricht.</li></ul>
+<h3>Drie typen gewrichten</h3>
+<div class="groups">
+ <div class="grp"><b>Kogelgewricht</b><span>draaien in alle richtingen</span><span>schouder, heup</span></div>
+ <div class="grp"><b>Scharniergewricht</b><span>alleen heen en terug</span><span>elleboog, knie</span></div>
+ <div class="grp"><b>Rolgewricht</b><span>het ene bot draait om het andere</span><span>spaakbeen en ellepijp</span></div>
+</div>
+<div class="fig4" data-f="gtype|kogel" data-cap="Kogelgewricht: draaien in alle richtingen"></div>
+<div class="fig4" data-f="gtype|scharnier" data-cap="Scharniergewricht: alleen heen en terug"></div>
+<div class="fig4" data-f="gtype|rol" data-cap="Rolgewricht: het ene bot draait om het andere"></div>`,
+ cards:[
+  ['Noem de vier beenverbindingen','Vergroeid, naad, kraakbeen en gewricht.'],
+  ['Bij welke twee verbindingen is geen beweging mogelijk?','Vergroeid en naad.'],
+  ['Geef een voorbeeld van een vergroeide verbinding','Heiligbeen en staartbeen.'],
+  ['Geef een voorbeeld van een naad','Tussen de schedelbeenderen.'],
+  ['Geef een voorbeeld van een verbinding met kraakbeen','Tussen de ribben en het borstbeen (een beetje beweging).'],
+  ['Wat is het voorbeeld van een gewricht?','Tussen de botten van de hand (veel beweging).'],
+  ['Wat draait in wat bij een gewricht?','De gewrichtskogel draait in de gewrichtskom.'],
+  ['Wat doen kraakbeenlaagjes in een gewricht?','Slijtage tegengaan en de beweging soepeler maken.'],
+  ['Wat doet het gewrichtskapsel?','Het houdt de botten op hun plaats en geeft gewrichtssmeer af.'],
+  ['Wat zijn kapselbanden?','Extra versteviging om een gewricht.'],
+  ['Wat kan een kogelgewricht?','Draaiende beweging. Voorbeeld: schouder en heup.'],
+  ['Wat kan een scharniergewricht?','Alleen heen en terug bewegen. Voorbeeld: elleboog en knie.'],
+  ['Wat is een rolgewricht?','Het ene bot draait in de lengteas om het andere. Voorbeeld: spaakbeen en ellepijp.']
+ ],
+ qs:[
+  mc('4.3.6','Welke beenverbinding laat geen beweging toe?','vergroeid',['gewricht','kraakbeen','een gewricht met kapsel'],'Vergroeid en naad: geen beweging.',{pic:'🧩'}),
+  mat('4.3.6','Koppel de beenverbinding aan het voorbeeld.',[['vergroeid','heiligbeen en staartbeen'],['naad','tussen de schedelbeenderen'],['kraakbeen','tussen ribben en borstbeen'],['gewricht','tussen de botten van de hand']],'Vier verbindingen, vier voorbeelden.'),
+  sor('4.3.6','Kan het bot hier bewegen?',['Geen beweging','Wel beweging'],[['heiligbeen en staartbeen',0],['schedelbeenderen onderling',0],['ribben en borstbeen',1],['de schouder',1]],'Vergroeid en naad: geen beweging. Kraakbeen en gewricht: wel beweging.',{pic:'🦴'}),
+  mc('4.3.6','Hoeveel beweging is er mogelijk bij een verbinding met kraakbeen?','een beetje',['geen','heel veel','alleen draaien'],'Kraakbeen: een beetje beweging. Gewricht: veel beweging.',{pic:'🫁'}),
+  mc('4.3.6','Welke verbinding zit tussen de schedelbeenderen?','een naad',['een gewricht','kraakbeen','een scharnier'],'De schedelbeenderen grijpen in elkaar als een naad.',{fig:['verb','naad']}),
+  mc('4.3.6','Welke verbinding zie je hier?','vergroeid',['naad','kraakbeen','gewricht'],'De botten zijn aan elkaar vastgegroeid, zoals het heiligbeen en het staartbeen.',{fig:['verb','vergroeid']}),
+  mc('4.3.6','Welke verbinding zie je hier?','kraakbeen',['naad','vergroeid','gewricht'],'Twee botten met kraakbeen ertussen: een beetje beweging.',{fig:['verb','kraak']}),
+  mc('4.3.6','Welke verbinding zie je hier?','gewricht',['naad','vergroeid','kraakbeen'],'Bij een gewricht draait de gewrichtskogel in de gewrichtskom.',{fig:['verb','gewricht']}),
+  tf('4.3.6','Het heiligbeen en het staartbeen zijn aan elkaar vastgegroeid.',true,'Dat is een vergroeide verbinding: geen beweging.',{pic:'🦴'}),
+  mc('4.3.7','Wat draait er in een gewricht in de gewrichtskom?','de gewrichtskogel',['het gewrichtskapsel','de kapselband','het gewrichtssmeer'],'Kogel in kom.',{fig:['gew','']}),
+  mc('4.3.7','In deze doorsnede van een gewricht: welk deel wijst het pijltje aan?','het gewrichtskapsel',['de gewrichtskogel','het kraakbeen','de gewrichtskom'],'Het kapsel zit als een zakje rond het gewricht.',{fig:['gew','kapsel']}),
+  mc('4.3.7','In deze doorsnede van een gewricht: welk deel wijst het pijltje aan?','het gewrichtssmeer',['het kraakbeen','de kapselbanden','de gewrichtskom'],'Het gewrichtssmeer zit tussen de botten en maakt de beweging soepel.',{fig:['gew','smeer']}),
+  mc('4.3.7','In deze doorsnede van een gewricht: welk deel wijst het pijltje aan?','het kraakbeen',['de gewrichtskom','de kapselbanden','het gewrichtssmeer'],'Kraakbeenlaagjes gaan slijtage tegen.',{fig:['gew','kraakbeen']}),
+  mc('4.3.7','In deze doorsnede van een gewricht: welk deel wijst het pijltje aan?','de kapselbanden',['het kraakbeen','de gewrichtskogel','het gewrichtssmeer'],'Kapselbanden zijn extra versteviging.',{fig:['gew','kapselbanden']}),
+  mc('4.3.7','In deze doorsnede van een gewricht: welk deel wijst het pijltje aan?','de gewrichtskom',['de gewrichtskogel','het gewrichtskapsel','het gewrichtssmeer'],'In de kom draait de kogel.',{fig:['gew','kom']}),
+  mc('4.3.7','Wat is de taak van het gewrichtskapsel?','de botten op hun plaats houden en gewrichtssmeer afgeven',['de botten beschermen tegen kou','de spier vastmaken','kalk maken'],'Het kapsel houdt de botten op hun plaats en geeft smeer af.',{pic:'🦴'}),
+  mc('4.3.7','Wat doen de kraakbeenlaagjes in een gewricht?','slijtage tegengaan en de beweging soepeler maken',['de botten aan elkaar plakken','de spier laten samentrekken','bloed maken'],'Kraakbeen werkt als een buffer.',{pic:'🦵'}),
+  tf('4.3.7','Kapselbanden zorgen voor extra versteviging van het gewricht.',true,'Zo blijft het gewricht stevig.',{pic:'🦴'}),
+  mc('4.3.8','Welk gewricht kan in alle richtingen draaien?','kogelgewricht',['scharniergewricht','rolgewricht','vergroeid gewricht'],'Voorbeeld: schouder en heup.',{fig:['gtype','kogel']}),
+  mc('4.3.8','Welk gewricht kan alleen heen en terug bewegen?','scharniergewricht',['kogelgewricht','rolgewricht','naadgewricht'],'Voorbeeld: elleboog en knie.',{fig:['gtype','scharnier']}),
+  mc('4.3.8','Bij welk gewricht draait het ene bot in de lengteas om het andere?','rolgewricht',['kogelgewricht','scharniergewricht','kraakbeengewricht'],'Voorbeeld: spaakbeen en ellepijp.',{fig:['gtype','rol']}),
+  mat('4.3.8','Koppel het gewricht aan het soort gewricht.',[['schouder','kogelgewricht'],['heup','kogelgewricht'],['knie','scharniergewricht'],['spaakbeen en ellepijp','rolgewricht']],'Schouder en heup: kogel. Knie en elleboog: scharnier. Spaakbeen/ellepijp: rol.'),
+  sor('4.3.8','Welk soort gewricht is het?',['Kogelgewricht','Scharniergewricht','Rolgewricht'],[['schoudergewricht',0],['ellebooggewricht',1],['kniegewricht',1],['heupgewricht',0],['spaakbeen en ellepijp',2]],'Let op: het ellebooggewricht is een scharnier. Spaakbeen en ellepijp draaien om elkaar: rol.',{pic:'💪'}),
+  say('4.3.6','Noem de vier beenverbindingen. Zeg het hardop.','Vergroeid, naad, kraakbeen en gewricht.',[['vergroeid'],['naad'],['kraakbeen'],['gewricht']],'Vergroeid en naad: geen beweging. Kraakbeen en gewricht: wel beweging.',{pic:'🗣️'}),
+  say('4.3.7','Noem de delen van een gewricht. Zeg het hardop.','Gewrichtskogel, gewrichtskom, kraakbeen, gewrichtskapsel, gewrichtssmeer en kapselbanden.',[['kogel'],['gewrichtskom','kom'],['kraakbeen'],['kapsel'],['smeer'],['band']],'Kogel in kom, met kraakbeen, kapsel, smeer en kapselbanden.',{pic:'🗣️',min:5})
+ ]
+});
+
+/* ---------- LEVEL M5: Spieren ---------- */
+LEVELS.push({
+ id:'m5',th:'t4',num:5,code:'4.4',title:'Spieren',sub:'Hoe spieren botten bewegen',animal:'🐆',aname:'Cato de cheeta',color:'#c92a2a',
+ learn:`<h3>Skeletspieren</h3>
+<p>Alle <b>skeletspieren</b> samen heten het <b>spierstelsel</b>. Skeletspieren zitten met <b>pezen</b> vast aan botten. De plek waar een spier aan een bot vastzit, heet de <b>aanhechtingsplaats</b>.</p>
+<div class="fig4" data-f="spier|_labels"></div>
+<div class="tip">⚠️ <b>Pezen kunnen zich niet samentrekken.</b> Alleen spieren kunnen dat.</div>
+<h3>Hoe werkt een spier?</h3>
+<ul><li>Een spier die <b>samentrekt</b>, wordt <b>korter en dikker</b>.</li>
+<li>De spier trekt de botten dan <b>naar elkaar toe</b>.</li>
+<li>Een spier kan alleen <b>trekken</b>, niet duwen.</li></ul>
+<h3>Antagonistisch paar</h3>
+<p>Om een bot heen en weer te bewegen zijn <b>twee spieren</b> nodig die <b>tegengesteld</b> werken. Dat is een <b>antagonistisch paar</b>.</p>
+<div class="groups"><div class="grp"><b>Arm buigen</b><span><b>biceps</b> (armbuigspier) trekt samen</span><span>triceps ontspant</span></div><div class="grp"><b>Arm strekken</b><span><b>triceps</b> (armstrekspier) trekt samen</span><span>biceps ontspant</span></div></div>
+<h3>Bewust en onbewust bewegen</h3>
+<p>Skeletspieren beweeg je <b>bewust</b> (je beslist het zelf). Spieren in je organen bewegen <b>onbewust</b>, zonder dat je erbij nadenkt:</p>
+<div class="groups"><div class="grp"><b>Onbewuste spieren</b><span>🫀 hart</span><span>🍽️ maag en darmen</span><span>🐔 huidspiertjes (kippenvel)</span></div></div>
+<div class="fun">🐆 <b>Wist je dat?</b> Een cheeta is binnen drie seconden op topsnelheid. Dat doet hij met sterke skeletspieren.</div>`,
+ cards:[
+  ['Wat is het spierstelsel?','Alle skeletspieren in het lichaam samen.'],
+  ['Hoe zitten skeletspieren vast aan botten?','Met pezen.'],
+  ['Wat is een aanhechtingsplaats?','De plaats waar een spier aan een bot vastzit.'],
+  ['Kunnen pezen samentrekken?','Nee. Pezen kunnen zich niet samentrekken.'],
+  ['Wat gebeurt er met een spier die samentrekt?','Hij wordt korter en dikker.'],
+  ['Wat doet een spier die samentrekt met de botten?','Hij trekt de botten naar elkaar toe.'],
+  ['Wat is een antagonistisch paar?','Twee spieren met een tegengestelde werking.'],
+  ['Waarom heb je twee spieren nodig om een bot te bewegen?','De ene spier beweegt het bot de ene kant op, de andere spier de andere kant op.'],
+  ['Hoe heet de armbuigspier?','De biceps.'],
+  ['Hoe heet de armstrekspier?','De triceps.'],
+  ['Welke spier trekt samen als je je arm buigt?','De biceps. De triceps ontspant.'],
+  ['Noem drie voorbeelden van onbewuste spierbewegingen','Hart, spieren in maag en darmen en huidspiertjes.']
+ ],
+ qs:[
+  mc('4.4.9','Wat is het spierstelsel?','alle skeletspieren in het lichaam samen',['alle botten samen','alle pezen samen','alleen de spieren van de armen'],'Het spierstelsel zijn alle skeletspieren samen.',{pic:'💪'}),
+  mc('4.4.9','Waarmee zitten skeletspieren vast aan botten?','pezen',['kapselbanden','gewrichtskapsels','kraakbeen'],'Pezen verbinden spieren met botten.',{fig:['spier','']}),
+  mc('4.4.9','Wat is een aanhechtingsplaats?','de plaats waar een spier aan een bot vastzit',['de plaats waar twee botten elkaar raken','het midden van een spier','de plek waar een pees breekt'],'Daar zit de pees vast aan het bot.',{pic:'💪'}),
+  tf('4.4.9','Pezen kunnen zich samentrekken.',false,'Alleen spieren kunnen samentrekken. Pezen niet.',{pic:'💪'}),
+  mc('4.4.9','Wat gebeurt er met een spier als hij samentrekt?','hij wordt korter en dikker',['hij wordt langer en dunner','hij wordt langer en dikker','hij verandert niet'],'Samentrekken: korter en dikker.',{pic:'💪'}),
+  mc('4.4.9','Wat doet een samentrekkende spier met de botten?','hij trekt ze naar elkaar toe',['hij duwt ze uit elkaar','hij laat ze draaien','hij maakt ze harder'],'Spieren kunnen alleen trekken.',{pic:'💪'}),
+  mc('4.4.9','Wat is een antagonistisch paar?','twee spieren met een tegengestelde werking',['twee botten naast elkaar','twee pezen aan één bot','twee gewrichten'],'Antagonisten werken tegen elkaar in.',{pic:'💪'}),
+  mc('4.4.9','Waarom zijn er voor het bewegen van een bot twee spieren nodig?','een spier kan alleen trekken, niet duwen',['een spier kan niet samentrekken','botten zijn te zwaar voor één spier','een pees heeft er twee nodig'],'Een spier trekt maar één kant op. Voor de andere kant is een andere spier nodig.',{pic:'💪'}),
+  mc('4.4.9','Hoe heet de armbuigspier?','biceps',['triceps','pees','middenrif'],'Biceps buigt, triceps strekt.',{fig:['spier','biceps']}),
+  mc('4.4.9','Hoe heet de armstrekspier?','triceps',['biceps','pees','kapsel'],'Triceps strekt de arm.',{fig:['spier','triceps']}),
+  mc('4.4.9','Je buigt je arm. Welke spier trekt samen?','de biceps',['de triceps','allebei','geen van beide'],'Biceps samen, triceps ontspant.',{pic:'💪'}),
+  mc('4.4.9','Je strekt je arm. Welke spier trekt samen?','de triceps',['de biceps','allebei','geen van beide'],'Triceps samen, biceps ontspant.',{pic:'🙌'}),
+  mc('4.4.9','In deze arm van opzij: welk deel wijst het pijltje aan?','de pees',['de biceps','het spaakbeen','de triceps'],'De pees verbindt de spier met het bot.',{fig:['spier','pees']}),
+  mat('4.4.9','Koppel het begrip aan de omschrijving.',[['spierstelsel','alle skeletspieren samen'],['pees','verbindt spier met bot'],['antagonistisch paar','twee spieren met tegengestelde werking'],['aanhechtingsplaats','plek waar spier aan bot vastzit']],'Vier belangrijke begrippen.'),
+  ord('4.4.9','Zet in de goede volgorde: je buigt je arm.',['de biceps trekt samen','de biceps wordt korter en dikker','de pees trekt aan het onderarmbot','de onderarm buigt omhoog'],'Samentrekken, korter en dikker, pees trekt, bot beweegt.',{pic:'💪'}),
+  sor('4.4.10','Beweeg je dit bewust of onbewust?',['Bewust','Onbewust'],[['je arm optillen',0],['je hart laten kloppen',1],['rennen',0],['darmen verteren je eten',1],['kippenvel krijgen',1],['een bal gooien',0]],'Skeletspieren stuur je bewust. Hart, maag, darmen en huidspiertjes werken onbewust.',{pic:'🧠'}),
+  mc('4.4.10','Welke spier beweeg je onbewust?','de spieren in de darmen',['de biceps','de spieren van je been','de spieren in je kaak'],'Spieren in maag en darmen werken vanzelf.',{pic:'🍽️'}),
+  tf('4.4.10','Je hartspier beweeg je bewust.',false,'Het hart klopt onbewust.',{pic:'🫀'}),
+  tf('4.4.10','Huidspiertjes (kippenvel) zijn een voorbeeld van een onbewuste spierbeweging.',true,'Je kunt kippenvel niet bewust sturen.',{pic:'🐔'}),
+  say('4.4.9','Leg uit hoe je je arm buigt. Gebruik de woorden biceps, triceps en samentrekken.','De biceps trekt samen en wordt korter en dikker, de triceps ontspant, en de onderarm buigt omhoog.',[['biceps'],['samentrek','trekt samen'],['triceps']],'Bij buigen trekt de biceps samen. De triceps ontspant.',{pic:'🗣️'}),
+  say('4.4.10','Noem drie voorbeelden van onbewuste spierbewegingen. Zeg het hardop.','Het hart, spieren in maag en darmen en huidspiertjes.',[['hart'],['maag','darm'],['huid','kippenvel']],'Dat zijn spieren die zonder dat je het merkt bewegen.',{pic:'🗣️'})
+ ]
+});
+
+/* ---------- LEVEL M6: Gezond bewegen ---------- */
+LEVELS.push({
+ id:'m6',th:'t4',num:6,code:'4.5',title:'Gezond bewegen',sub:'Training, spierpijn en gezondheid',animal:'🐬',aname:'Dolly de dolfijn',color:'#2b8a3e',
+ learn:`<h3>Spieren worden sterker door training</h3>
+<ul><li>Spieren worden <b>dikker</b> als je ze vaak gebruikt.</li>
+<li>Ze kunnen dan <b>meer kracht</b> uitoefenen (betere prestaties).</li>
+<li>Je krijgt <b>minder snel een blessure</b> (beschadiging).</li></ul>
+<h3>Spierpijn</h3>
+<p>Spierpijn ontstaat doordat <b>afvalstoffen achterblijven in de spieren</b>.</p>
+<div class="groups"><div class="grp"><b>Voorkomen</b><span>🔥 warming-up</span><span>🤸 rekoefeningen</span><span>🧘 cooling-down</span><span>🔁 vaker trainen</span></div></div>
+<h3>Bewegen is goed voor je gezondheid</h3>
+<ul><li>Het geeft <b>ontspanning</b>.</li><li>Het geeft een betere <b>conditie</b>.</li><li>Het helpt <b>klachten voorkomen</b>.</li></ul>
+<p>Bewegen ondersteunt ook je <b>motorische ontwikkeling</b>: je <b>coördinatie</b> verbetert, en de <b>snelheid</b> en <b>nauwkeurigheid</b> van je bewegingen worden beter.</p>
+<div class="tip">🚲 <b>Motorisch geheugen:</b> je weet de juiste coördinatie van een beweging zonder dat je je spieren bewust aanstuurt. Voorbeeld: <b>fietsen</b>.</div>
+<h3>RSI</h3>
+<p><b>RSI</b> (repetitive strain injury) is een blessure door <b>herhaalde beweging</b>, bijvoorbeeld veel typen of gamen.</p>
+<ul><li>Pijn in schouder, arm, nek en/of hoofd.</li><li>Begint met <b>tintelingen, vermoeidheid en gevoeligheid</b>.</li><li>Regelmatig bewegen en een goede houding verminderen de kans op klachten.</li></ul>`,
+ cards:[
+  ['Wat gebeurt er met spieren als je ze vaak gebruikt?','Ze worden dikker en sterker.'],
+  ['Wat zijn twee voordelen van sterkere spieren?','Meer kracht (betere prestaties) en minder snel een blessure.'],
+  ['Hoe ontstaat spierpijn?','Doordat afvalstoffen achterblijven in de spieren.'],
+  ['Hoe voorkom je spierpijn?','Warming-up, rekoefeningen, cooling-down en vaker trainen.'],
+  ['Noem drie voordelen van bewegen voor je gezondheid','Ontspanning, betere conditie en klachten voorkomen.'],
+  ['Wat verbetert er bij je motorische ontwikkeling door bewegen?','Coördinatie, snelheid en nauwkeurigheid van je bewegingen.'],
+  ['Wat is motorisch geheugen?','De juiste coördinatie van een beweging zonder dat je je spieren bewust aanstuurt.'],
+  ['Geef een voorbeeld van motorisch geheugen','Fietsen.'],
+  ['Wat is RSI?','Repetitive strain injury: een blessure door herhaalde beweging.'],
+  ['Wat zijn de eerste tekenen van RSI?','Tintelingen, vermoeidheid en gevoeligheid.'],
+  ['Hoe verklein je de kans op RSI?','Regelmatig bewegen en een goede houding.']
+ ],
+ qs:[
+  mc('4.5.11','Wat gebeurt er met je spieren als je ze vaak gebruikt?','ze worden dikker',['ze worden dunner','ze worden korter','ze veranderen niet'],'Training maakt spieren dikker en sterker.',{pic:'🏋️'}),
+  mc('4.5.11','Wat kunnen dikkere spieren beter?','meer kracht uitoefenen',['minder kracht uitoefenen','sneller afval maken','kalk opnemen'],'Dikkere spieren: meer kracht.',{pic:'💪'}),
+  tf('4.5.11','Wie goed getraind is, krijgt minder snel een blessure.',true,'Sterke spieren beschermen je gewrichten en botten.',{pic:'🏃'}),
+  mc('4.5.11','Wat is de oorzaak van spierpijn?','afvalstoffen die achterblijven in de spieren',['te veel kalk in de botten','een gescheurde pees','te veel lijmstof'],'Afvalstoffen blijven in de spier achter.',{pic:'😣'}),
+  sor('4.5.11','Helpt het tegen spierpijn?',['Ja','Nee'],[['warming-up',0],['rekoefeningen',0],['cooling-down',0],['niet bewegen en hard beginnen',1],['vaker trainen',0]],'Warming-up, rekken, cooling-down en vaker trainen helpen.',{pic:'🤸'}),
+  tf('4.5.11','Door vaker te trainen krijg je minder snel spierpijn.',true,'Je spieren raken eraan gewend.',{pic:'🏋️'}),
+  mc('4.5.11','Wanneer doe je een warming-up?','voor het sporten',['na het sporten','alleen als je pijn hebt','nooit'],'Een warming-up bereidt spieren voor. Een cooling-down doe je erna.',{pic:'🔥'}),
+  mc('4.5.12','Wat is een voordeel van lichaamsbeweging voor je gezondheid?','je krijgt een betere conditie',['je spieren worden korter','je krijgt meer spierpijn','je botten worden zachter'],'Beweging geeft ontspanning, conditie en helpt klachten voorkomen.',{pic:'🏃‍♀️'}),
+  sor('4.5.12','Is dit een gevolg van regelmatig bewegen?',['Ja','Nee'],[['ontspanning',0],['betere conditie',0],['minder klachten',0],['slechtere coördinatie',1],['minder nauwkeurig bewegen',1]],'Bewegen verbetert de coördinatie en de nauwkeurigheid.',{pic:'⚽'}),
+  mc('4.5.12','Wat verbetert er door lichaamsbeweging aan je motorische ontwikkeling?','coördinatie, snelheid en nauwkeurigheid',['alleen je lengte','je bloedgroep','je haargroei'],'Beweging maakt je handiger.',{pic:'🏀'}),
+  mc('4.5.12','Wat is motorisch geheugen?','de juiste coördinatie van een beweging zonder dat je je spieren bewust aanstuurt',['onthouden waar je je sleutels legt','je spieren pijn doen onthouden','een spier die nooit moe wordt'],'Voorbeeld: fietsen.',{pic:'🚲'}),
+  mc('4.5.12','Welk voorbeeld hoort bij motorisch geheugen?','fietsen',['een kwartier stilzitten','een bot breken','een pees voelen'],'Je hoeft niet na te denken over elke spier.',{pic:'🚲'}),
+  mc('4.5.12','Wat betekent RSI?','blessure door herhaalde beweging',['een soort botbreuk','spierpijn na het sporten','een ontwrichting'],'Repetitive Strain Injury.',{pic:'🖱️'}),
+  mc('4.5.12','Waar kun je pijn krijgen door RSI?','schouder, arm, nek en/of hoofd',['alleen in je voet','alleen in je tanden','in je darmen'],'RSI geeft klachten in schouder, arm, nek en/of hoofd.',{pic:'🖥️'}),
+  mc('4.5.12','Waarmee begint RSI meestal?','tintelingen, vermoeidheid en gevoeligheid',['een gebroken bot','een ontwrichte kogel','een blauwe plek'],'Pas daarna komt de pijn in schouder, arm, nek en/of hoofd.',{pic:'🖱️'}),
+  mc('4.5.12','Hoe verklein je de kans op RSI?','regelmatig bewegen en een goede houding',['nog langer typen','je arm stil houden','minder water drinken'],'Beweeg regelmatig en let op je houding.',{pic:'💻'}),
+  say('4.5.12','Noem drie voordelen van lichaamsbeweging voor je gezondheid. Zeg het hardop.','Ontspanning, een betere conditie en het helpt klachten voorkomen.',[['ontspan'],['conditie'],['klachten']],'Ontspanning, conditie en minder klachten.',{pic:'🗣️'}),
+  say('4.5.11','Noem drie dingen die helpen tegen spierpijn. Zeg het hardop.','Warming-up, rekoefeningen, cooling-down en vaker trainen.',[['warming'],['rekoefening','rekken','rekken','rek'],['cooling','cooldown'],['vaker','trainen']],'Dat zijn de vier tips.',{pic:'🗣️',min:3})
+ ]
+});
+
+/* ---------- LEVEL M7: Rug en blessures (havo) ---------- */
+LEVELS.push({
+ id:'m7',th:'t4',num:7,code:'4.6-4.7',title:'Rug en blessures',sub:'Havo: houding, tillen en blessures',animal:'🦩',aname:'Fleur de flamingo',color:'#d6336c',
+ learn:`<p class="tip">Dit level is extra stof voor <b>havo</b> (leerdoelen 13 en 14).</p>
+<h3>De wervelkolom</h3>
+<p>De wervelkolom heeft een <b>dubbele-S-vorm</b>. De wervels zijn verbonden door <b>tussenwervelschijven</b>: een <b>geleiachtige kern</b> omgeven door <b>kraakbeen</b>.</p>
+<div class="fig4" data-f="wk|S"></div>
+<h3>Een goede lichaamshouding</h3>
+<ul><li><b>Lichaamshouding</b> = de manier waarop je staat en zit.</li>
+<li>Bij een goede houding heeft de wervelkolom een <b>dubbele-S-vorm</b>.</li>
+<li>Goede zithouding: je <b>armen en benen maken een rechte hoek</b>.</li>
+<li><b>Bochel</b> (kromme rug): kan ontstaan door veel omlaag kijken op beeldschermen.</li></ul>
+<div class="groups"><div class="grp"><b>Slim met beeldschermen</b><span>hoofd rechtop</span><span>niet langer dan een halfuur achter elkaar</span><span>op je buik liggen bij lezen, tv, gamen, telefoon</span><span>voor op de stoel, één voet naar achteren</span></div></div>
+<p>Door <b>goed tillen</b> kun je rugklachten voorkomen.</p>
+<h3>Blessures</h3>
+<p>Een <b>blessure</b> is een beschadiging aan spieren, botten of gewrichten. <b>Oorzaken</b>: ruwheid, ongetraind zijn, oververmoeidheid, overbelasting, slecht weer en slechte sportuitrusting.</p>
+<div class="groups">
+ <div class="grp"><b>Spierscheuring</b><span>spier beschadigd</span><span>door te sterke inspanning of plotselinge beweging</span></div>
+ <div class="grp"><b>Botbreuk</b><span>bot breekt in twee of meer delen</span><span>zetten: delen in goede stand brengen, daarna groeien ze weer aan elkaar</span></div>
+ <div class="grp"><b>Voetbalknie</b><span>meniscus in kniegewricht beschadigd</span><span>draaibeweging terwijl onderbeen blijft staan</span><span>vaak operatie</span></div>
+ <div class="grp"><b>Kneuzing</b><span>weefselschade door val, duw, stomp of trap</span><span>blauwe plek = inwendige bloeding</span><span>zwelling = ophoping van vocht</span><span>koelen helpt</span></div>
+ <div class="grp"><b>Verzwikking</b><span>kneuzing van gewricht: kapsel en kapselbanden beschadigd (enkel)</span><span>ernstig: scheuren</span></div>
+ <div class="grp"><b>Ontwrichting</b><span>gewrichtskogel uit de kom (elleboog)</span></div>
+</div>`,
+ cards:[
+  ['Welke vorm heeft de wervelkolom?','Een dubbele-S-vorm.'],
+  ['Waaruit bestaat een tussenwervelschijf?','Een geleiachtige kern omgeven door kraakbeen.'],
+  ['Wat is lichaamshouding?','De manier waarop je staat en zit.'],
+  ['Wanneer heb je een goede zithouding?','Als je armen en benen allebei een rechte hoek maken.'],
+  ['Wat is een bochel?','Een kromme rug, bijvoorbeeld door veel omlaag kijken op beeldschermen.'],
+  ['Noem twee tips voor goed beeldschermgebruik','Hoofd rechtop houden en niet langer dan een halfuur achter elkaar.'],
+  ['Wat is een blessure?','Een beschadiging aan spieren, botten of gewrichten.'],
+  ['Noem drie oorzaken van blessures','Ruwheid, ongetraind zijn, oververmoeidheid, overbelasting, slecht weer of slechte sportuitrusting.'],
+  ['Wat is een spierscheuring?','Een beschadiging van een spier door te sterke inspanning of een plotselinge beweging.'],
+  ['Wat is een botbreuk?','Een bot dat in twee of meer delen breekt.'],
+  ['Wat is zetten?','De delen van het gebroken bot in de goede stand brengen.'],
+  ['Wat is een voetbalknie?','Een beschadigde meniscus in het kniegewricht.'],
+  ['Wat is een kneuzing?','Beschadiging van weefsel door een val, duw, stomp of trap.'],
+  ['Wat is een verzwikking?','Een kneuzing van het gewricht: gewrichtskapsel en kapselbanden zijn beschadigd.'],
+  ['Wat is een ontwrichting?','De gewrichtskogel is uit de gewrichtskom geraakt.']
+ ],
+ qs:[
+  mc('4.6.13','Welke vorm heeft de wervelkolom bij een goede lichaamshouding?','een dubbele-S-vorm',['een rechte lijn','een C-vorm','een kring'],'Een goede houding heeft een dubbele S.',{fig:['wk','S']}),
+  mc('4.6.13','Wat is een tussenwervelschijf?','een geleiachtige kern omgeven door kraakbeen',['een stuk bot','een spier tussen de wervels','een soort pees'],'Tussenwervelschijven dempen schokken.',{pic:'🦴'}),
+  mc('4.6.13','Wat is lichaamshouding?','de manier waarop je staat en zit',['hoe sterk je bent','hoe lang je bent','de vorm van je schedel'],'Houding = staan en zitten.',{pic:'🧍'}),
+  mc('4.6.13','Wanneer is je zithouding goed?','als je armen en benen een rechte hoek maken',['als je onderuit hangt','als je rug helemaal rond is','als je hoofd op tafel ligt'],'Rechte hoeken bij armen en benen.',{pic:'🪑'}),
+  mc('4.6.13','Wat is een bochel?','een kromme rug',['een gebroken been','een zwelling in de knie','een gescheurde spier'],'Bijvoorbeeld door veel omlaag kijken op beeldschermen.',{pic:'📱'}),
+  sor('4.6.13','Is dit goed of slecht voor je rug bij een beeldscherm?',['Goed','Slecht'],[['hoofd rechtop houden',0],['een uur lang zonder pauze kijken',1],['op je buik liggen bij het lezen',0],['de hele dag over je telefoon gebogen',1],['voor op de stoel zitten met één voet naar achteren',0]],'Maximaal een halfuur achter elkaar en je hoofd rechtop.',{pic:'📱'}),
+  tf('4.6.13','Door goed te tillen kun je rugklachten voorkomen.',true,'Til met rechte rug en buig door je benen.',{pic:'📦'}),
+  mc('4.7.14','Wat is een blessure?','een beschadiging aan spieren, botten of gewrichten',['een ziekte van het bloed','spierpijn','een kapotte pees alleen'],'Een blessure is een beschadiging.',{pic:'🩹'}),
+  sor('4.7.14','Kan dit een oorzaak van een blessure zijn?',['Ja','Nee'],[['ongetraind zijn',0],['slechte sportuitrusting',0],['oververmoeidheid',0],['goed opwarmen',1],['gladde regen en gladde ondergrond',0]],'Goed opwarmen voorkomt blessures.',{pic:'⚽'}),
+  mat('4.7.14','Koppel de blessure aan de omschrijving.',[['spierscheuring','spier beschadigd door te sterke inspanning'],['botbreuk','bot breekt in twee of meer delen'],['verzwikking','kneuzing van het gewricht'],['ontwrichting','gewrichtskogel uit de kom']],'Zes blessures om te kennen.'),
+  mc('4.7.14','Een voetballer maakt een draaibeweging terwijl zijn onderbeen blijft staan. Welke blessure kan dat geven?','voetbalknie',['spierscheuring','kneuzing','botbreuk'],'Voetbalknie: een beschadigde meniscus in het kniegewricht.',{pic:'⚽'}),
+  mc('4.7.14','Wat is een kneuzing?','beschadiging van weefsel door een val, duw, stomp of trap',['een gebroken bot','een gescheurde spier','een kogel uit de kom'],'Een blauwe plek is een inwendige bloeding.',{pic:'🤕'}),
+  mc('4.7.14','Wat is een blauwe plek?','een inwendige bloeding',['ophoping van vocht','een gebroken bot','een gescheurde pees'],'Zwelling is ophoping van vocht.',{pic:'🟣'}),
+  mc('4.7.14','Wat kun je doen om een zwelling tegen te gaan en pijn te verminderen?','koelen',['verwarmen','bewegen tot het pijn doet','niets doen'],'Door koelen gaat de zwelling tegen en wordt de pijn minder.',{pic:'🧊'}),
+  mc('4.7.14','Bij een verzwikte enkel is er beschadiging van…','het gewrichtskapsel en de kapselbanden',['de ribben','het middenrif','de hersenen'],'Verzwikking: kneuzing van het gewricht.',{pic:'🦶'}),
+  mc('4.7.14','Wat gebeurt er bij een ontwrichting?','de gewrichtskogel is uit de gewrichtskom geraakt',['een bot breekt','een spier scheurt','het kraakbeen groeit dicht'],'Bijvoorbeeld een elleboog uit de kom.',{pic:'💪'}),
+  mc('4.7.14','Wat betekent “een bot zetten”?','de delen van het bot in de goede stand brengen',['het bot koelen','het bot opereren zodat het kleiner wordt','het bot verbranden'],'Daarna groeien de delen weer aan elkaar.',{pic:'🦴'}),
+  tf('4.7.14','De delen van een gebroken bot groeien weer aan elkaar.',true,'Een botbreuk geneest.',{pic:'🦴'}),
+  say('4.7.14','Noem de zes blessures die je moet kennen. Zeg het hardop.','Spierscheuring, botbreuk, voetbalknie, kneuzing, verzwikking en ontwrichting.',[['spierscheuring','scheuring'],['botbreuk','breuk'],['voetbalknie'],['kneuzing'],['verzwikking'],['ontwrichting']],'Zes blessures.',{pic:'🗣️',min:5}),
+  say('4.6.13','Noem twee tips voor goed gebruik van een beeldscherm. Zeg het hardop.','Hoofd rechtop houden, niet langer dan een halfuur achter elkaar kijken, op je buik liggen of voor op de stoel zitten.',[['hoofd','rechtop'],['halfuur','half uur','pauze'],['buik','stoel']],'Dat voorkomt een kromme rug.',{pic:'🗣️',min:2})
+ ]
+});
+
+/* ===== Open vragen thema 4 ===== */
+const SP4=['stevig'],BW4=['beweg'],BS4=['bescherm','beschermi'],VM4=['vorm'];
+/* Level m1 */
+op('m1','4.1.1','Uit welke drie delen bestaat het lichaam?','Hoofd, romp en ledematen.',[['hoofd'],['romp'],['ledema']],{pic:'🧍'});
+op('m1','4.1.1','Wat zijn de ledematen?','De armen en de benen.',[['arm','armen'],['been','benen','ben']],{pic:'💪🦵'});
+op('m1','4.1.1','Hoe heten alle botten van het lichaam samen?','Het beenderenstelsel (skelet of geraamte).',[['beenderen','skelet','geraamte']],{pic:'💀'});
+op('m1','4.1.1','Hoeveel botten heeft een mens ongeveer?','Ongeveer 200 (206).',[['200','tweehonderd','206']],{pic:'🦴'});
+op('m1','4.1.3','Noem de vier functies van het skelet.','Stevigheid geven, beweging mogelijk maken, bescherming geven en vorm geven.',[SP4,BW4,BS4,VM4],{pic:'🦴'});
+op('m1','4.1.3','Welke functie van het skelet gebruik je als je rechtop staat?','Stevigheid geven.',[SP4],{pic:'🧍'});
+op('m1','4.1.3','Welke organen beschermt de borstkas?','Het hart en de longen.',[['hart'],['long']],{pic:'🫀🫁'});
+op('m1','4.1.3','Wat beschermen de schedelbeenderen?','De hersenen.',[['hersen']],{pic:'🧠'});
+op('m1','4.1.3','Waarom vormen de schedelbeenderen samen een holte?','Zo kunnen ze de hersenen beschermen.',[['hersen','beschermen','bescherm']],{pic:'🧠'});
+op('m1','4.1.3','Waarom zitten er uitsteeksels aan veel botten?','Zodat er spieren aan vast kunnen zitten.',[['spier']],{pic:'🦴'});
+op('m1','4.1.3','Welke functie van het skelet zie je bij een ronde schedel?','Vorm geven aan het lichaam.',[VM4],{pic:'🙂'});
+op('m1','4.1.3','Wat heeft de vorm van een bot te maken met?','Met zijn functie.',[['functie','taak']],{pic:'🦴'});
+op('m1','hom','Wat zijn homologe botten?','Botten van verschillende gewervelden die op elkaar lijken, omdat ze dezelfde voorouder hebben.',[['lijken','overeenkomst','zelfde','dezelfde','gelijk'],['voorouder','gewerveld']],{min:1,pic:'🐋🦇🧍'});
+op('m1','hom','Waarom lijken de skeletten van gewervelden op elkaar?','Alle gewervelden hebben dezelfde voorouder.',[['voorouder']],{pic:'🦎🐦🐕'});
+op('m1','hom','Noem drie dingen die alle gewervelden in hun skelet gemeen hebben.','Een schedel, een wervelkolom en botten in de ledematen.',[['schedel'],['wervelkolom','ruggengraat','wervels'],['ledemat','armen','benen','poten','vin']],{pic:'🦴'});
+op('m1','4.1.1','Wat voor soort skelet hebben mensen?','Een inwendig skelet met een wervelkolom.',[['inwendig','binnen']],{pic:'🧍'});
+
+/* Level m2: figuurvragen worden automatisch gemaakt, hier extra open vragen */
+op('m2','4.1.2','Uit welke botten bestaat de schoudergordel?','Uit de schouderbladen en de sleutelbeenderen.',[['schouderblad'],['sleutelbeen']],{pic:'🦴'});
+op('m2','4.1.2','Uit welke botten bestaat de bekkengordel?','Uit de heupbeenderen en het heiligbeen.',[['heupbeen','heupbeenderen'],['heiligbeen']],{pic:'🦴'});
+op('m2','4.1.2','Uit welke botten bestaat de borstkas?','Uit de borstwervels, de ribben en het borstbeen.',[['borstwervel'],['ribben','rib'],['borstbeen']],{pic:'🫁'});
+op('m2','4.1.2','Welk bot komt voor in de wervelkolom én in de bekkengordel?','Het heiligbeen.',[['heiligbeen']],{pic:'🦴'});
+op('m2','4.1.2','Aan welke wervels zitten de ribben vast?','Aan de borstwervels.',[['borstwervel']],{pic:'🫁'});
+op('m2','4.1.2','Noem de soorten wervels in de wervelkolom, van boven naar beneden.','Halswervels, borstwervels en lendenwervels (daarna het heiligbeen en het staartbeen).',[['halswervel'],['borstwervel'],['lendenwervel']],{ordered:true,pic:'🦴',fig:['wk','']});
+op('m2','4.1.2','Noem de botten van de arm.','Opperarmbeen, spaakbeen, ellepijp en de botten van de hand.',[['opperarm'],['spaakbeen'],['ellepijp'],['hand']],{min:3,pic:'💪'});
+op('m2','4.1.2','Noem de botten van het been.','Dijbeen, scheenbeen, kuitbeen en de botten van de voet.',[['dijbeen'],['scheenbeen'],['kuitbeen'],['voet']],{min:3,pic:'🦵'});
+op('m2','4.1.2','Hoe zie je het verschil tussen de ellepijp en het spaakbeen bij de pols?','Bij de pols zit de ellepijp aan de kant van de pink.',[['pink'],['ellepijp']],{pic:'🤙'});
+op('m2','4.1.2','Noem de botten van de hand van de pols naar de vingertoppen.','Handwortelbeentjes, middenhandsbeentjes en vingerkootjes.',[['handwortel'],['middenhand'],['vingerkoot']],{ordered:true,pic:'🖐️'});
+op('m2','4.1.2','Noem de botten van de voet van de enkel naar de tenen.','Voetwortelbeentjes, middenvoetsbeentjes en teenkootjes.',[['voetwortel'],['middenvoet'],['teenkoot']],{ordered:true,pic:'🦶'});
+op('m2','4.1.2','Welk bot zit vast aan het heiligbeen?','Het staartbeen (stuitje).',[['staartbeen','stuitje']],{pic:'🦴'});
+
+/* Level m3 */
+op('m3','4.2.4','Welke twee weefsels komen voor in het skelet?','Botweefsel en kraakbeenweefsel.',[['botweefsel','bot'],['kraakbeen']],{pic:'🦴'});
+op('m3','4.2.4','Beschrijf kraakbeenweefsel.','Kraakbeenweefsel is stevig en heel buigzaam. De cellen liggen in groepjes in elastische tussencelstof met veel lijmstof.',[['buigzaam','soepel','elastisch'],['groepjes','groepje'],['lijmstof','collageen']],{min:2,pic:'👂'});
+op('m3','4.2.4','Beschrijf botweefsel.','Botweefsel is heel stevig en een beetje buigzaam. De botcellen liggen in kringen rond kanaaltjes in tussencelstof met kalk en lijmstof.',[['stevig','hard'],['kringen','kring','kanaal'],['kalk'],['lijmstof','lijm']],{min:3,pic:'🦴'});
+op('m3','4.2.4','Wat geeft een bot hardheid?','Kalk in de tussencelstof.',[['kalk']],{pic:'🦴'});
+op('m3','4.2.4','Wat maakt een bot buigzaam?','Lijmstof in de tussencelstof.',[['lijm']],{pic:'🦴'});
+op('m3','4.2.4','Wat gebeurt er met een bot in zoutzuur en waarom?','Het wordt buigzaam, omdat zoutzuur de kalk oplost.',[['buigzaam','zacht','rubber'],['kalk']],{pic:'🧪'});
+op('m3','4.2.4','Wat gebeurt er als je een bot verbrandt en waarom?','Het bot wordt brokkelig, omdat de lijmstof verbrandt.',[['brokkel','breekt','bros','breekbaar'],['lijm']],{pic:'🔥'});
+op('m3','4.2.4','Hoe liggen de botcellen in botweefsel?','In kringen rondom kanaaltjes.',[['kring'],['kanaal','kanaaltjes']],{pic:'🦴'});
+op('m3','4.2.4','Waarom is kraakbeen buigzamer dan bot?','Het bevat veel lijmstof en geen kalk.',[['lijm','collageen']],{pic:'👃'});
+op('m3','4.2.5','Wat gebeurt er tijdens het leven met de hoeveelheid kalk en lijmstof in botten?','De hoeveelheid kalk neemt toe en de hoeveelheid lijmstof neemt af.',[['kalk'],['lijm']],{fig:['kalk'],min:2,e:'Lijn A is kalk (stijgt), lijn B is lijmstof (daalt).'});
+op('m3','4.2.5','Waaruit bestaan de botten van een baby vooral?','Uit kraakbeenweefsel.',[['kraakbeen']],{pic:'👶'});
+op('m3','4.2.5','Wat zijn fontanellen en wat gebeurt er later mee?','Ruimten tussen de schedelbeenderen van een baby. Ze groeien dicht.',[['ruimte','openingen','gaatjes','tussen'],['dicht']],{min:1,pic:'👶'});
+op('m3','4.2.5','Waarin verschillen de botten van een kind en een oudere?','Kinderen hebben veel lijmstof en weinig kalk, ouderen weinig lijmstof en veel kalk.',[['lijm'],['kalk']],{pic:'🧒👴'});
+op('m3','4.2.5','Waarom breken botten van ouderen sneller dan botten van kinderen?','Ouderen hebben veel kalk en weinig lijmstof, dus hun botten zijn brozer en minder buigzaam.',[['kalk'],['lijm','buigzaam','bros','broos']],{pic:'🧓'});
+op('m3','4.2.5','Noem vier plaatsen waar bij volwassenen kraakbeen zit.','Oorschelp, neus, tussen de ribben en het borstbeen, tussen de wervels, in gewrichten.',[['oorschelp','oor','oren'],['neus'],['ribben','rib','borstbeen'],['wervel'],['gewricht']],{min:4,pic:'👂'});
+op('m3','4.2.5','Wat verandert er bij het ouder worden met het kraakbeen in een baby?','Het kraakbeenweefsel verandert in botweefsel.',[['botweefsel','bot']],{pic:'👶'});
+
+/* Level m4 */
+op('m4','4.3.6','Noem de vier beenverbindingen.','Vergroeid, naad, kraakbeen en gewricht.',[['vergroeid','vergroeiing'],['naad'],['kraakbeen'],['gewricht']],{pic:'🦴'});
+op('m4','4.3.6','Bij welke beenverbindingen is geen beweging mogelijk?','Bij vergroeide botten en bij een naad.',[['vergroeid'],['naad']],{pic:'🧩'});
+op('m4','4.3.6','Geef een voorbeeld van een vergroeide beenverbinding.','Het heiligbeen en het staartbeen.',[['heiligbeen','staartbeen']],{pic:'🦴'});
+op('m4','4.3.6','Waar zit een naadverbinding?','Tussen de schedelbeenderen.',[['schedel']],{pic:'🧠'});
+op('m4','4.3.6','Geef een voorbeeld van een verbinding met kraakbeen. Hoeveel beweging is er mogelijk?','Tussen de ribben en het borstbeen. Een beetje beweging.',[['rib','borstbeen','wervel'],['beetje','weinig','klein']],{pic:'🫁'});
+op('m4','4.3.6','Welke beenverbinding laat veel beweging toe?','Het gewricht.',[['gewricht']],{pic:'🦵'});
+op('m4','4.3.7','Wat draait er bij een gewricht in wat?','De gewrichtskogel draait in de gewrichtskom.',[['kogel'],['gewrichtskom','kom']],{pic:'🦴'});
+op('m4','4.3.7','Noem de delen van een gewricht.','Gewrichtskogel, gewrichtskom, kraakbeenlaagjes, gewrichtskapsel, gewrichtssmeer en kapselbanden.',[['kogel'],['gewrichtskom','kom'],['kraakbeen'],['kapsel'],['smeer'],['band']],{min:5,fig:['gew','']});
+op('m4','4.3.7','Wat doen de kraakbeenlaagjes in een gewricht?','Ze gaan slijtage tegen en maken de beweging soepeler.',[['slijtage','slijt'],['soepel']],{min:1,pic:'🦵'});
+op('m4','4.3.7','Wat doet het gewrichtskapsel?','Het houdt de botten op hun plaats en geeft gewrichtssmeer af.',[['plaats','houdt','vast'],['smeer']],{min:1,pic:'🦴'});
+op('m4','4.3.7','Waarvoor is het gewrichtssmeer?','Zodat de botten soepel kunnen bewegen.',[['soepel','glij','beweg']],{pic:'💧'});
+op('m4','4.3.7','Wat zijn kapselbanden?','Extra versteviging om een gewricht.',[['verstevig','stevig','sterk']],{pic:'🦴'});
+op('m4','4.3.8','Noem de drie typen gewrichten.','Kogelgewricht, scharniergewricht en rolgewricht.',[['kogel'],['scharnier'],['rolgewricht','rol']],{pic:'🦴'});
+op('m4','4.3.8','Wat kun je met een kogelgewricht? Geef twee voorbeelden.','Draaien in alle richtingen. Schouder en heup.',[['draai'],['schouder','heup']],{min:2,fig:['gtype','kogel']});
+op('m4','4.3.8','Wat kun je met een scharniergewricht? Geef twee voorbeelden.','Alleen heen en terug bewegen. Elleboog en knie.',[['heen','terug','buig','strek'],['elleboog','knie']],{min:2,fig:['gtype','scharnier']});
+op('m4','4.3.8','Wat is een rolgewricht? Geef een voorbeeld.','Het ene bot draait in de lengteas om het andere. Spaakbeen en ellepijp.',[['draai','rol','om','rond'],['spaakbeen','ellepijp']],{min:2,fig:['gtype','rol']});
+op('m4','4.3.8','Welk soort gewricht is je knie?','Een scharniergewricht.',[['scharnier']],{pic:'🦵'});
+op('m4','4.3.8','Welk soort gewricht is je schouder?','Een kogelgewricht.',[['kogel']],{pic:'💪'});
+
+/* Level m5 */
+op('m5','4.4.9','Wat is het spierstelsel?','Alle skeletspieren in het lichaam samen.',[['skeletspier','spieren'],['samen','alle']],{min:1,pic:'💪'});
+op('m5','4.4.9','Waarmee zitten spieren vast aan botten?','Met pezen.',[['pees','pezen']],{pic:'💪'});
+op('m5','4.4.9','Wat is een aanhechtingsplaats?','De plaats waar een spier aan een bot vastzit.',[['spier'],['bot']],{pic:'💪'});
+op('m5','4.4.9','Kunnen pezen zich samentrekken? Leg uit.','Nee, alleen spieren kunnen samentrekken.',[['nee','niet'],['spier']],{pic:'💪'});
+op('m5','4.4.9','Wat gebeurt er met een spier die zich samentrekt?','Hij wordt korter en dikker.',[['korter'],['dikker']],{pic:'💪'});
+op('m5','4.4.9','Wat doet een samentrekkende spier met de botten?','Hij trekt de botten naar elkaar toe.',[['naar elkaar','toe','trekt']],{pic:'💪'});
+op('m5','4.4.9','Wat is een antagonistisch paar?','Twee spieren met een tegengestelde werking.',[['twee','paar'],['tegengesteld','tegenovergesteld','tegen elkaar','omgekeerd']],{pic:'💪'});
+op('m5','4.4.9','Waarom zijn er twee spieren nodig om een bot te bewegen?','Een spier kan alleen trekken. De andere spier trekt het bot de andere kant op.',[['trekken','trekt'],['andere','tegengesteld','terug']],{min:1,pic:'💪'});
+op('m5','4.4.9','Noem een antagonistisch paar in de arm.','De biceps (armbuigspier) en de triceps (armstrekspier).',[['biceps','armbuigspier'],['triceps','armstrekspier']],{fig:['spier','']});
+op('m5','4.4.9','Leg uit wat er in je arm gebeurt als je je arm buigt.','De biceps trekt samen en wordt korter en dikker. De triceps ontspant. Het onderarmbot gaat omhoog.',[['biceps'],['samen'],['triceps']],{min:2,pic:'💪'});
+op('m5','4.4.9','Leg uit wat er in je arm gebeurt als je je arm strekt.','De triceps trekt samen en de biceps ontspant.',[['triceps'],['samen'],['biceps']],{min:2,pic:'🙌'});
+op('m5','4.4.10','Noem drie voorbeelden van onbewuste spierbewegingen.','Het hart, spieren in maag en darmen en huidspiertjes.',[['hart'],['maag','darm'],['huid','kippenvel']],{pic:'🫀'});
+op('m5','4.4.10','Wat is het verschil tussen bewuste en onbewuste spierbewegingen?','Bewuste beweeg je zelf met je skeletspieren. Onbewuste gebeuren vanzelf in je organen.',[['bewust','zelf','skelet'],['vanzelf','organen','onbewust','niet bewust']],{pic:'🧠'});
+op('m5','4.4.10','Waarom is het hart een voorbeeld van een onbewuste spier?','Je hart klopt zonder dat je erover nadenkt.',[['zonder','niet','vanzelf']],{pic:'🫀'});
+
+/* Level m6 */
+op('m6','4.5.11','Wat gebeurt er met spieren als je ze vaak gebruikt?','Ze worden dikker en sterker.',[['dikker','sterker','groter']],{pic:'🏋️'});
+op('m6','4.5.11','Noem twee voordelen van sterkere spieren.','Ze kunnen meer kracht uitoefenen en je krijgt minder snel een blessure.',[['kracht','prestatie'],['blessure']],{pic:'💪'});
+op('m6','4.5.11','Hoe ontstaat spierpijn?','Doordat afvalstoffen achterblijven in de spieren.',[['afval']],{pic:'😣'});
+op('m6','4.5.11','Wat kun je doen om spierpijn te voorkomen?','Warming-up, rekoefeningen, cooling-down en vaker trainen.',[['warming'],['rekoefening','rekken','rekken','rek'],['cooling','cooldown','cool'],['vaker','trainen']],{min:3,pic:'🤸'});
+op('m6','4.5.12','Noem drie manieren waarop lichaamsbeweging goed is voor je gezondheid.','Ontspanning, een betere conditie en het helpt klachten voorkomen.',[['ontspan'],['conditie'],['klachten']],{pic:'🏃'});
+op('m6','4.5.12','Hoe verbetert lichaamsbeweging je motorische ontwikkeling?','Je coördinatie verbetert, en de snelheid en nauwkeurigheid van je bewegingen.',[['coördinatie','coordinatie'],['snelheid','nauwkeurig']],{min:1,pic:'⚽'});
+op('m6','4.5.12','Wat is motorisch geheugen? Geef een voorbeeld.','Je weet de juiste coördinatie van een beweging zonder dat je je spieren bewust aanstuurt. Bijvoorbeeld fietsen.',[['coördinatie','coordinatie','beweging','spieren','onbewust'],['fiets','schrijven','veters']],{min:1,pic:'🚲'});
+op('m6','4.5.12','Waarvoor staat de afkorting RSI?','Repetitive strain injury: blessure door herhaalde beweging.',[['herhaald','repetitive','repeat']],{pic:'🖱️'});
+op('m6','4.5.12','Hoe merk je dat RSI begint?','Met tintelingen, vermoeidheid en gevoeligheid.',[['tinteling'],['vermoeid'],['gevoelig']],{min:2,pic:'🖱️'});
+op('m6','4.5.12','Hoe kun je de kans op RSI verkleinen?','Regelmatig bewegen en een goede houding.',[['beweg'],['houding']],{pic:'💻'});
+
+/* Level m7 */
+op('m7','4.6.13','Welke vorm heeft de wervelkolom bij een goede lichaamshouding?','Een dubbele-S-vorm.',[['dubbele s','s-vorm','s vorm','dubbel s']],{fig:['wk','S']});
+op('m7','4.6.13','Wat is een tussenwervelschijf?','Een geleiachtige kern omgeven door kraakbeen, tussen twee wervels.',[['gelei'],['kraakbeen']],{pic:'🦴'});
+op('m7','4.6.13','Wat is lichaamshouding?','De manier waarop je staat en zit.',[['staat'],['zit']],{pic:'🧍'});
+op('m7','4.6.13','Wanneer heb je een goede zithouding?','Als je armen en je benen allebei een rechte hoek maken.',[['rechte hoek','90','hoek']],{pic:'🪑'});
+op('m7','4.6.13','Wat is een bochel en hoe kan die ontstaan?','Een kromme rug, door veel omlaag kijken op beeldschermen.',[['kromme','krom','gebogen'],['beeldscherm','telefoon','omlaag','scherm']],{pic:'📱'});
+op('m7','4.6.13','Noem drie tips voor goed gebruik van een beeldscherm.','Hoofd rechtop, niet langer dan een halfuur achter elkaar, op je buik liggen of voor op de stoel zitten.',[['hoofd','rechtop'],['halfuur','half uur','pauze'],['buik','stoel']],{pic:'📱'});
+op('m7','4.6.13','Wat kun je doen om rugklachten te voorkomen bij het optillen van een zware tas?','Goed tillen.',[['goed','tillen','til']],{pic:'📦'});
+op('m7','4.7.14','Wat is een blessure?','Een beschadiging aan spieren, botten of gewrichten.',[['beschadig','schade','kapot']],{pic:'🩹'});
+op('m7','4.7.14','Noem drie oorzaken van blessures.','Ruwheid, ongetraind zijn, oververmoeidheid, overbelasting, slecht weer, slechte sportuitrusting.',[['ruwheid','ruw'],['ongetraind','niet getraind','conditie'],['oververmoeid','moe'],['overbelast'],['weer','nat','glad'],['uitrusting','schoenen']],{min:3,pic:'⚽'});
+op('m7','4.7.14','Wat is een spierscheuring en wat is de oorzaak?','Een beschadiging van een spier door te sterke inspanning of een plotselinge beweging.',[['spier'],['inspanning','plotseling','plots']],{pic:'💪'});
+op('m7','4.7.14','Wat is een botbreuk en wat is zetten?','Een bot dat in delen breekt. Zetten is de delen in de goede stand brengen.',[['breek','gebroken','delen'],['stand','zetten']],{min:2,pic:'🦴'});
+op('m7','4.7.14','Wat is een voetbalknie en hoe ontstaat het?','Een beschadigde meniscus in het kniegewricht, door een draaibeweging terwijl het onderbeen blijft staan.',[['meniscus','knie'],['draai']],{min:2,pic:'⚽'});
+op('m7','4.7.14','Wat is een kneuzing? Wat is een blauwe plek?','Weefselschade door een val, duw, stomp of trap. Een blauwe plek is een inwendige bloeding.',[['val','duw','stomp','trap','weefsel'],['bloeding']],{min:2,pic:'🤕'});
+op('m7','4.7.14','Wat kun je doen tegen zwelling en pijn bij een kneuzing?','Koelen.',[['koel','ijs']],{pic:'🧊'});
+op('m7','4.7.14','Wat is een verzwikking?','Een kneuzing van het gewricht: het gewrichtskapsel en de kapselbanden zijn beschadigd.',[['gewricht'],['kapsel','kapselband']],{min:1,pic:'🦶'});
+op('m7','4.7.14','Wat is een ontwrichting?','De gewrichtskogel is uit de gewrichtskom geraakt.',[['kogel'],['gewrichtskom','kom']],{pic:'💪'});
+
+/* Toetsverdeling: aantal vragen per level per oefentoets */
+const TQ4={m1:3,m2:4,m3:3,m4:4,m5:3,m6:2,m7:3};
+
+LEVELS.forEach(l=>{if(!l.th)l.th='t12'});
 LEVELS.forEach(l=>l.qs.forEach(q=>{
   if(q.t==='mc'&&q.fig&&q.fig[0]!=='chart'&&/pijltje/.test(q.q)){
     const name=q.o[0].replace(/^(de|het|een)\s+/i,'');
-    OPENQ.push({t:'open',lv:l.id,ld:q.ld,q:q.q.replace(/Welk (deel|orgaan|bloedvat)/,'Wat').replace(/^Dit is een dwarsdoorsnede/,'Dwarsdoorsnede')+' Noem of typ de naam.',ans:q.o[0],keys:[FIGALT[name]||[name]],e:q.e,fig:q.fig,figauto:true});
+    OPENQ.push({t:'open',lv:l.id,ld:q.ld,q:q.q.replace(/Welk (deel|orgaan|bloedvat|bot)/,'Wat').replace(/^Dit is een dwarsdoorsnede/,'Dwarsdoorsnede')+' Noem of typ de naam.',ans:q.o[0],keys:[FIGALT[name]||[name]],e:q.e,fig:q.fig,figauto:true});
   }
 }));
 OPENQ.forEach((q,i)=>{q.id='o.'+q.lv+'.'+(i)});
 
 /* ---- Oefentoetsen: elk level levert een vast aantal vragen per toets ---- */
-const TOETS_QUOTA={l1:3,l2:2,l3:4,l4:5,l5:3,l6:4,l7:4};
-const TOETSEN=[[],[],[],[]];
+const TOETS_QUOTA=Object.assign({l1:3,l2:2,l3:4,l4:5,l5:3,l6:4,l7:4},TQ4);
+const TOETSEN={t12:[[],[],[],[]],t4:[[],[],[],[]]};
 LEVELS.forEach(l=>{
   const pool=OPENQ.filter(q=>q.lv===l.id);
   const per=TOETS_QUOTA[l.id];
-  /* Vaste verdeling: eerst alle handgeschreven vragen, dan de figuurvragen. Zo krijgt elke toets een mix. */
   const hand=pool.filter(q=>!q.figauto),fig=pool.filter(q=>q.figauto);
   const order=[];const mx=Math.max(hand.length,fig.length);
   for(let i=0;i<mx;i++){if(hand[i])order.push(hand[i]);if(fig[i])order.push(fig[i])}
-  for(let t=0;t<4;t++){for(let k=0;k<per;k++){const q=order[t+4*k];if(q)TOETSEN[t].push(q.id)}}
+  for(let t=0;t<4;t++){for(let k=0;k<per;k++){const q=order[t+4*k];if(q)TOETSEN[l.th][t].push(q.id)}}
 });
 /* ===== Open vragen: herhalen en oefentoetsen ===== */
 const HN=15;
-const passedLv=()=>LEVELS.filter(l=>lvState(l.id).passed).map(l=>l.id);
+const THEMAS=[{id:'t12',title:'Thema 1 en 2',sub:'Levenskenmerken, ontwikkeling, organen, cellen en weefsels',emoji:'🌍',color:'#0f766e'},{id:'t4',title:'Thema 4: Stevigheid en beweging',sub:'Skelet, botten, gewrichten, spieren en gezond bewegen',emoji:'🦴',color:'#e8590c'}];
+const TLV=th=>LEVELS.filter(l=>l.th===(th||S.theme));
+const passedLv=()=>TLV().filter(l=>lvState(l.id).passed).map(l=>l.id);
 const herhaalPool=()=>{const p=passedLv();return OPENQ.filter(q=>p.includes(q.lv))};
 function herhaalPick(n){
   const by={};herhaalPool().forEach(q=>(by[q.lv]=by[q.lv]||[]).push(q));
@@ -967,12 +1746,12 @@ function openCheck(){
 }
 /* ---- Oefentoetsen ---- */
 function startToets(n){
-  if(S.tr&&S.tr.n===n){V={name:S.tr.phase==='check'?'nakijk':'toets'};render();return}
-  S.tr={n,ids:TOETSEN[n].slice(),idx:0,ans:{},ok:{},phase:'doen'};save();V={name:'toets'};render();
+  if(TS().tr&&TS().tr.n===n){V={name:TS().tr.phase==='check'?'nakijk':'toets'};render();return}
+  TS().tr={n,ids:TOETSEN[S.theme][n].slice(),idx:0,ans:{},ok:{},phase:'doen'};save();V={name:'toets'};render();
 }
-function saveAns(){const T=S.tr,ta=$('#ot');if(T&&T.phase==='doen'&&ta){T.ans[T.ids[T.idx]]=ta.value;save()}}
+function saveAns(){const T=TS().tr,ta=$('#ot');if(T&&T.phase==='doen'&&ta){T.ans[T.ids[T.idx]]=ta.value;save()}}
 function vToets(){
-  const T=S.tr,q=Q[T.ids[T.idx]],l=LV[q.lv],n=T.ids.length,last=T.idx===n-1;
+  const T=TS().tr,q=Q[T.ids[T.idx]],l=LV[q.lv],n=T.ids.length,last=T.idx===n-1;
   const done=T.ids.filter(i=>(T.ans[i]||'').trim()).length;
   const nav=T.ids.map((id,i)=>`<button class="${(T.ans[id]||'').trim()?'has':''} ${i===T.idx?'now':''}" data-act="tjump" data-i="${i}" aria-label="Vraag ${i+1}">${i+1}</button>`).join('');
   return `<div style="--lv:${l.color}"><div class="qtop"><button class="icon" data-act="home" aria-label="Pauzeren, je antwoorden blijven bewaard">✕</button><div class="bar lvbar"><i style="width:${Math.round(100*done/n)}%"></i></div></div>
@@ -986,7 +1765,7 @@ function vToets(){
   <div class="row" style="margin-top:12px">${T.idx>0?'<button class="btn alt" data-act="tprev">◀ Vorige</button>':''}<button class="btn grow ${last?'orange':''}" data-act="tnext">${last?'Klaar, samen nakijken ▶':'Volgende ▶'}</button></div></article></div>`;
 }
 function vNakijk(){
-  const T=S.tr,q=Q[T.ids[T.idx]],l=LV[q.lv],n=T.ids.length;
+  const T=TS().tr,q=Q[T.ids[T.idx]],l=LV[q.lv],n=T.ids.length;
   const g=(T.ans[q.id]||'').trim();
   const r=g?checkOpen(q,[g]):{ok:false,matched:0,need:q.min||q.keys.length};
   const cho=T.ok[q.id];
@@ -1006,15 +1785,15 @@ function vNakijk(){
   <div class="row">${T.idx>0?'<button class="btn small alt" data-act="tprev">◀ Vorige</button>':''}<button class="btn small alt" data-act="tsay2">🔊 Modelantwoord</button></div></article></div>`;
 }
 function finishToets(){
-  const T=S.tr,total=T.ids.length,good=T.ids.filter(i=>T.ok[i]).length,pct=good/total;
-  const rec2=S.toets[T.n]||{};rec2.runs=(rec2.runs||0)+1;rec2.best=Math.max(rec2.best||0,pct);rec2.last=pct;S.toets[T.n]=rec2;
+  const T=TS().tr,total=T.ids.length,good=T.ids.filter(i=>T.ok[i]).length,pct=good/total;
+  const rec2=TS().toets[T.n]||{};rec2.runs=(rec2.runs||0)+1;rec2.best=Math.max(rec2.best||0,pct);rec2.last=pct;TS().toets[T.n]=rec2;
   T.ids.forEach(i=>updateStat(i,!!T.ok[i],false));
   S.xp+=good*5;markDay();
-  S.lastT={n:T.n,ids:T.ids,ok:T.ok,ans:T.ans,pct,good,total};S.tr=null;save();V={name:'toetsres'};render();
+  TS().lastT={n:T.n,ids:T.ids,ok:T.ok,ans:T.ans,pct,good,total};TS().tr=null;save();V={name:'toetsres'};render();
   if(pct>=.8){sfx.win();rain(['📝','⭐','🎉','🦉','🦁'])}else sfx.ok();
 }
 function vToetsRes(){
-  const r=S.lastT;if(!r)return '<p>Geen resultaat.</p>';
+  const r=TS().lastT;if(!r)return '<p>Geen resultaat.</p>';
   const pct=Math.round(r.pct*100);
   const lab=pct>=80?'Uitstekend! 🌟':pct>=55?'Voldoende, en je kunt nog groeien 💪':'Nog even oefenen, je komt er wel 🌱';
   const by={};r.ids.forEach(i=>{const ld=Q[i].ld;(by[ld]=by[ld]||{n:0,g:0});by[ld].n++;if(r.ok[i])by[ld].g++});
@@ -1032,21 +1811,21 @@ function vToetsRes(){
 function openAct(a,t){
   switch(a){
     case 'herhaal':startRound('herhaal');break;
-    case 'toets':{const n=+t.dataset.n;if(S.tr&&S.tr.n===n)startToets(n);else{S.tr=null;startToets(n)}break}
-    case 'tdrop':S.tr=null;save();render();break;
+    case 'toets':{const n=+t.dataset.n;if(TS().tr&&TS().tr.n===n)startToets(n);else{TS().tr=null;startToets(n)}break}
+    case 'tdrop':TS().tr=null;save();render();break;
     case 'omic':openMic();break;
     case 'opencheck':openCheck();break;
     case 'openskip':if(cur&&!cur.done){if(rec){try{rec.stop()}catch(e){}}answered(false,'(weet ik niet)')}break;
-    case 'tsay':speak(Q[S.tr.ids[S.tr.idx]].q);break;
-    case 'tsay2':speak('Het modelantwoord is: '+Q[S.tr.ids[S.tr.idx]].ans);break;
-    case 'tnext':{saveAns();const T=S.tr;if(T.idx<T.ids.length-1){T.idx++;save();render()}else{T.phase='check';T.idx=0;T.ok={};save();V={name:'nakijk'};render()}break}
-    case 'tprev':{const T=S.tr;saveAns();if(T.idx>0){T.idx--;save();render()}break}
-    case 'tjump':{saveAns();S.tr.idx=+t.dataset.i;save();render();break}
-    case 'tjudge':{const T=S.tr;T.ok[T.ids[T.idx]]=t.dataset.v==='1';const nx=T.ids.findIndex((id,i)=>i>T.idx&&T.ok[id]===undefined);
+    case 'tsay':speak(Q[TS().tr.ids[TS().tr.idx]].q);break;
+    case 'tsay2':speak('Het modelantwoord is: '+Q[TS().tr.ids[TS().tr.idx]].ans);break;
+    case 'tnext':{saveAns();const T=TS().tr;if(T.idx<T.ids.length-1){T.idx++;save();render()}else{T.phase='check';T.idx=0;T.ok={};save();V={name:'nakijk'};render()}break}
+    case 'tprev':{const T=TS().tr;saveAns();if(T.idx>0){T.idx--;save();render()}break}
+    case 'tjump':{saveAns();TS().tr.idx=+t.dataset.i;save();render();break}
+    case 'tjudge':{const T=TS().tr;T.ok[T.ids[T.idx]]=t.dataset.v==='1';const nx=T.ids.findIndex((id,i)=>i>T.idx&&T.ok[id]===undefined);
       const any=T.ids.findIndex(id=>T.ok[id]===undefined);
       if(nx>=0)T.idx=nx;else if(any>=0)T.idx=any;else{finishToets();break}
       save();render();break}
-    case 'tredo':startRound('redo',null,S.lastT.ids.filter(i=>!S.lastT.ok[i]));break;
+    case 'tredo':startRound('redo',null,TS().lastT.ids.filter(i=>!TS().lastT.ok[i]));break;
   }
 }
 /* ===================== Afbeeldingen (SVG) ===================== */
@@ -1155,6 +1934,7 @@ function figHTML(q){
     else if(f[0]==='cell')h+=`<div class="illu">${cellSVG(f[1])}</div>`;
     else if(f[0]==='chart')h+=`<div class="illu">${chartSVG()}</div>`;
     else if(f[0]==='divide')h+=divideHTML();
+    else{const x=fig4(f);if(x)h+=`<div class="illu">${x}</div>`}
   }
   if(q.pic)h+=`<div class="pic" aria-hidden="true">${q.pic}</div>`;
   return h;
@@ -1165,14 +1945,16 @@ const ALLQ=[],Q={};
 LEVELS.forEach(lv=>lv.qs.forEach((q,i)=>{q.id=lv.id+'.'+i;q.lv=lv.id;ALLQ.push(q);Q[q.id]=q}));
 OPENQ.forEach(q=>{Q[q.id]=q});
 const LV={};LEVELS.forEach(l=>LV[l.id]=l);LV.mix=MIX;
-LV.all={id:'all',title:'Alle stof',color:'#0f766e',animal:'🦉',cards:LEVELS.flatMap(l=>l.cards),tags:LEVELS.flatMap(l=>l.cards.map(()=>l.animal+' '+l.title))};
+function setAll(){const a=TLV();LV.all={id:'all',title:'Alle stof',color:'#0f766e',animal:'🦉',cards:a.flatMap(l=>l.cards),tags:a.flatMap(l=>l.cards.map(()=>l.animal+' '+l.title))};return LV.all}
+LV.all={id:'all',cards:[],tags:[]};
 const KEY='bioSafari.v1',PASS=0.8,ROUND=10,MIXN=20;
 const INT=[0,6,24,72,168].map(h=>h*3600e3);
 let storageOk=true,mem=null;
-const defaults=()=>({name:'',levels:{},q:{},round:null,last:null,auto:false,sound:true,voice:'',xp:0,days:[],mix:{best:0,passes:0},cards:{},herhaal:{best:0,runs:0},toets:[{},{},{},{}],tr:null,lastT:null});
+const defaults=()=>({theme:null,th:{},name:'',levels:{},q:{},round:null,last:null,auto:false,sound:true,voice:'',xp:0,days:[],mix:{best:0,passes:0},cards:{},herhaal:{best:0,runs:0},toets:[{},{},{},{}],tr:null,lastT:null});
 function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(defaults(),JSON.parse(r))}catch(e){storageOk=false}return defaults()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
+setAll();
 const $=(s,el=document)=>el.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1185,13 +1967,14 @@ function streak(){
   while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}
   return n;
 }
+const TS=th=>{th=th||S.theme;if(!th||th==='t12')return S;S.th=S.th||{};return S.th[th]=S.th[th]||{mix:{best:0,passes:0},herhaal:{best:0,runs:0},toets:[{},{},{},{}],tr:null,lastT:null}};
 const lvState=id=>S.levels[id]||{};
-const unlocked=n=>n===1||!!lvState(LEVELS[n-2].id).passed;
-const allPassed=()=>LEVELS.every(l=>lvState(l.id).passed);
+const unlocked=l=>{const a=TLV(l.th),i=a.indexOf(l);return i<=0||!!lvState(a[i-1].id).passed};
+const allPassed=()=>TLV().every(l=>lvState(l.id).passed);
 const starsFor=p=>p>=1?3:p>=.9?2:p>=PASS?1:0;
 const starsHTML=n=>`<span class="stars" aria-label="${n} van 3 sterren">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">⭐</i>`).join('')}</span>`;
 function mastery(q){const s=S.q[q.id];return s?Math.min(s.box,3)/3:0}
-function dueIds(){const n=Date.now();return ALLQ.filter(q=>{const s=S.q[q.id];return s&&s.due<=n}).map(q=>q.id)}
+function dueIds(){const n=Date.now();return ALLQ.filter(q=>LV[q.lv].th===S.theme).filter(q=>{const s=S.q[q.id];return s&&s.due<=n}).map(q=>q.id)}
 
 /* ===================== Audio ===================== */
 const TTS='speechSynthesis' in window;let voice=null,nlVoices=[];
@@ -1239,14 +2022,14 @@ function weightedPick(pool,n){
 function startRound(kind,lvId,ids){
   let list;
   if(kind==='level'){list=weightedPick(LV[lvId].qs,Math.min(ROUND,LV[lvId].qs.length))}
-  else if(kind==='mix'){list=weightedPick(ALLQ,MIXN)}
+  else if(kind==='mix'){list=weightedPick(ALLQ.filter(q=>LV[q.lv].th===S.theme),MIXN)}
   else if(kind==='daily'){
     const due=dueIds().map(i=>Q[i]);list=shuffle(due).slice(0,ROUND);
-    if(list.length<6){const seen=ALLQ.filter(q=>S.q[q.id]&&!list.includes(q)).sort((a,b)=>S.q[a.id].box-S.q[b.id].box).slice(0,6-list.length);list=list.concat(seen)}
+    if(list.length<6){const seen=ALLQ.filter(q=>LV[q.lv].th===S.theme&&S.q[q.id]&&!list.includes(q)).sort((a,b)=>S.q[a.id].box-S.q[b.id].box).slice(0,6-list.length);list=list.concat(seen)}
   }else if(kind==='herhaal'){list=herhaalPick(HN)}
   else{list=ids.map(i=>Q[i])}
   if(!list.length)return;
-  S.round={kind,lvId,queue:shuffle(list).map((q,i)=>({id:q.id,again:0,mode:(q.t==='open'&&SR&&i%2===0)?'speak':'type'})),idx:0,first:{},log:[]};
+  S.round={kind,lvId,th:S.theme,queue:shuffle(list).map((q,i)=>({id:q.id,again:0,mode:(q.t==='open'&&SR&&i%2===0)?'speak':'type'})),idx:0,first:{},log:[]};
   save();V={name:'quiz'};render();
 }
 function updateStat(id,ok,repeat){
@@ -1265,9 +2048,9 @@ function finishRound(){
     passed=pct>=PASS;if(passed&&!L.passed){L.passed=true;newlyPassed=true}
     S.levels[R.lvId]=L;
   }else if(R.kind==='herhaal'){
-    S.herhaal.best=Math.max(S.herhaal.best,pct);S.herhaal.runs++;passed=pct>=PASS;
+    TS().herhaal.best=Math.max(TS().herhaal.best,pct);TS().herhaal.runs++;passed=pct>=PASS;
   }else if(R.kind==='mix'){
-    S.mix.best=Math.max(S.mix.best,pct);passed=pct>=PASS;if(passed)S.mix.passes++;
+    TS().mix.best=Math.max(TS().mix.best,pct);passed=pct>=PASS;if(passed)TS().mix.passes++;
   }
   S.last={kind:R.kind,lvId:R.lvId,log,pct,good,total,passed,newlyPassed};
   S.round=null;save();V={name:'result'};render();
@@ -1285,7 +2068,7 @@ function render(){
   const f={home:vHome,level:vLevel,learn:vLearn,cards:vCards,quiz:vQuiz,result:vResult,toets:vToets,nakijk:vNakijk,toetsres:vToetsRes}[V.name];
   app.innerHTML=f();
   if(V.name==='quiz'&&S.round&&S.round.queue[S.round.idx])setupQuestion();
-  if(V.name==='learn'){const c=$('.cdiv');if(c)c.outerHTML=divideHTML()}
+  if(V.name==='learn'){const c=$('.cdiv');if(c)c.outerHTML=divideHTML();document.querySelectorAll('.fig4').forEach(el=>{el.outerHTML='<div class="illu">'+fig4(el.dataset.f.split('|'))+(el.dataset.cap?'<div class="cap">'+el.dataset.cap+'</div>':'')+'</div>'})}
 }
 function topbar(){
   const st=streak();
@@ -1294,14 +2077,37 @@ function topbar(){
 }
 function examDays(){const d=Math.ceil((new Date('2026-10-26T00:00:00')-new Date())/86400000);return d}
 function vHome(){
+  if(!S.theme)return vChooser();
+  return vThemeHome();
+}
+function vChooser(){
+  const nm=S.name?esc(S.name):'';
+  let h=topbar();
+  h+=`<section class="hero"><div class="mas" aria-hidden="true">🦉</div><div class="txt"><h1>${nm?`Hoi ${nm}!`:'Welkom op safari!'}</h1><p>Kies het thema dat je wilt oefenen.</p>
+   ${nm?'':`<div><input id="nm" placeholder="Hoe heet jij?" maxlength="20" autocomplete="off"> <button class="btn small orange" data-act="setname">Start</button></div>`}</div></section>`;
+  if(!storageOk)h+=`<div class="notice">Let op: in dit venster kan je voortgang niet worden onthouden. Open de app in een gewoon browservenster.</div>`;
+  if(S.round&&S.round.queue.filter(x=>Q[x.id]).length){
+    const R=S.round,th=THEMAS.find(x=>x.id===(R.th||'t12'));
+    const name=R.kind==='level'?LV[R.lvId].title:R.kind==='mix'?'Safari-mix':R.kind==='herhaal'?'Herhaal alles':R.kind==='daily'?'Dagelijkse herhaling':'Fouten oefenen';
+    h+=`<div class="card resume row"><div class="grow"><b>Verder waar je was</b><div style="color:var(--muted)">${esc(th.title)} · ${esc(name)}, vraag ${Math.min(R.idx+1,R.queue.length)} van ${R.queue.length}</div></div><button class="btn good" data-act="resume">Verder ▶</button></div>`;
+  }
+  h+=`<h2 class="sect">Kies je thema</h2><div class="themes">`;
+  THEMAS.forEach(t=>{
+    const a=TLV(t.id),np=a.filter(l=>lvState(l.id).passed).length,pct=Math.round(100*np/a.length);
+    h+=`<button class="theme" style="--lv:${t.color}" data-act="theme" data-th="${t.id}"><span class="em" aria-hidden="true">${t.emoji}</span><span class="grow"><b>${t.title}</b><small>${t.sub}</small><span class="bar lvbar"><i style="width:${pct}%"></i></span><small>${np} van de ${a.length} levels gehaald${np===a.length?' 🏆':''}</small></span><span class="go" aria-hidden="true">▶</span></button>`;
+  });
+  h+=`</div><p style="color:var(--muted);font-size:.9rem">Elk thema heeft zijn eigen levels, Safari-mix, herhaling, 4 oefentoetsen en flitskaarten. Je voortgang wordt in deze browser onthouden.</p>`;
+  return h;
+}
+function vThemeHome(){
   const nm=S.name?esc(S.name):'';
   const dd=examDays();
   const exam=dd>0?`Nog <b>${dd} dag${dd>1?'en':''}</b> tot de toets van periode 1 (week van 26 oktober).`:dd===0?'Vandaag begint de toetsweek. Jij kunt het!':'';
   const due=dueIds().length,seen=Object.keys(S.q).length;
   let h=topbar();
-  const cur1=LEVELS.find(l=>unlocked(l.num)&&!lvState(l.id).passed);
-  h+=`<section class="hero"><div class="mas" aria-hidden="true">${cur1?cur1.animal:'🦉'}</div><div class="txt"><h1>${nm?`Hoi ${nm}!`:'Welkom op safari!'}</h1><p>${exam||'Haal alle levels en verzamel alle dieren.'}</p>
-   ${nm?'':`<div><input id="nm" placeholder="Hoe heet jij?" maxlength="20" autocomplete="off"> <button class="btn small orange" data-act="setname">Start</button></div>`}</div></section>`;
+  const TL=TLV(),cur1=TL.find(l=>unlocked(l)&&!lvState(l.id).passed);
+  const TH=THEMAS.find(x=>x.id===S.theme);
+  h+=`<button class="btn alt small back" data-act="themes">◀ Andere thema</button><section class="hero" style="--lv:${TH.color}"><div class="mas" aria-hidden="true">${cur1?cur1.animal:'🦉'}</div><div class="txt"><h1>${TH.title}</h1><p>${S.theme==='t12'&&exam?exam:'Haal alle levels en verzamel alle dieren.'}</p></div></section>`;
   if(!storageOk)h+=`<div class="notice">Let op: in dit venster kan je voortgang niet worden onthouden. Open de app in een gewoon browservenster.</div>`;
   if(S.round&&S.round.queue.filter(x=>Q[x.id]).length){
     const R=S.round;const name=R.kind==='level'?LV[R.lvId].title:R.kind==='mix'?'Safari-mix':R.kind==='herhaal'?'Herhaal alles':R.kind==='daily'?'Dagelijkse herhaling':'Fouten oefenen';
@@ -1312,12 +2118,12 @@ function vHome(){
    <button class="btn ${due>0?'':'alt'}" data-act="daily" ${due>0?'':'disabled'}>Start</button></div>`;
   const np=passedLv().length,hp=herhaalPool().length;
   h+=`<div class="card hbtn"><div class="em" aria-hidden="true">🔁</div><div class="grow"><b style="font-family:var(--display);font-size:1.15rem">Herhaal alles</b>
-   <div style="color:var(--muted);font-size:.95rem">${np?`Open vragen over alles wat je hebt gehaald (${np} van de ${LEVELS.length} levels, ${hp} vragen). Typen of inspreken, geen meerkeuze.`:'Haal eerst een level. Daarna herhaal je hier alles wat je al kunt, met open vragen.'}</div>${S.herhaal.runs?`<small style="color:var(--muted);font-weight:700">${S.herhaal.runs}× gedaan · beste ${Math.round(S.herhaal.best*100)}%</small>`:''}</div>
+   <div style="color:var(--muted);font-size:.95rem">${np?`Open vragen over alles wat je hebt gehaald (${np} van de ${TL.length} levels, ${hp} vragen). Typen of inspreken, geen meerkeuze.`:'Haal eerst een level. Daarna herhaal je hier alles wat je al kunt, met open vragen.'}</div>${TS().herhaal.runs?`<small style="color:var(--muted);font-weight:700">${TS().herhaal.runs}× gedaan · beste ${Math.round(TS().herhaal.best*100)}%</small>`:''}</div>
    <button class="btn orange" data-act="herhaal" ${np?'':'disabled'}>Start</button></div>`;
   h+=`<h2 class="sect">De wereldkaart</h2><div class="world">`;
   const SH=['0px','14%','26%','14%'];
-  LEVELS.forEach((l,i)=>{
-    const st=lvState(l.id),open=unlocked(l.num);
+  TL.forEach((l,i)=>{
+    const st=lvState(l.id),open=unlocked(l);
     const avg=Math.round(100*l.qs.reduce((a,q)=>a+mastery(q),0)/l.qs.length);
     const isCur=cur1&&cur1.id===l.id;
     if(i>0)h+=`<div class="dots" aria-hidden="true" style="--sh:${SH[i%4]}"></div>`;
@@ -1327,12 +2133,12 @@ function vHome(){
   });
   const mixOpen=allPassed();
   h+=`<div class="dots" aria-hidden="true" style="--sh:0px"></div><button class="node boss" style="--lv:${MIX.color};--sh:0px" data-act="mix" ${mixOpen?'':'disabled'}><span class="bub" aria-hidden="true">${mixOpen?MIX.animal:'🔒'}</span>
-   <span class="lab"><b>Safari-mix 🏆</b><small>${mixOpen?'Alle onderwerpen door elkaar, 20 vragen':'Haal alle 7 levels om te ontgrendelen'}</small>${S.mix.passes?`<small>beste ${Math.round(S.mix.best*100)}%</small>`:''}</span></button></div>`;
+   <span class="lab"><b>Safari-mix 🏆</b><small>${mixOpen?'Alle onderwerpen door elkaar, 20 vragen':'Haal alle '+TL.length+' levels om te ontgrendelen'}</small>${TS().mix.passes?`<small>beste ${Math.round(TS().mix.best*100)}%</small>`:''}</span></button></div>`;
   h+=`<h2 class="sect">Oefentoetsen 📝</h2>`;
-  if(!mixOpen)h+=`<div class="card">🔒 Haal alle ${LEVELS.length} levels om 4 oefentoetsen met open vragen te ontgrendelen. Je maakt eerst alle vragen en kijkt daarna samen na.</div>`;
-  else{h+=`<p style="color:var(--muted);margin:0 0 6px">Alleen open vragen. Maak eerst alles en kijk daarna samen na.</p><div class="tcards">${[0,1,2,3].map(n=>{const t=S.toets[n]||{};const prog=S.tr&&S.tr.n===n;const blocked=S.tr&&!prog;return `<button class="tcard ${prog?'prog':''}" data-act="toets" data-n="${n}" ${blocked?'disabled':''}><b>Oefentoets ${n+1}</b><small>${TOETSEN[n].length} open vragen</small><small>${prog?(S.tr.phase==='check'?'Verder met nakijken ▶':'Verder: vraag '+(S.tr.idx+1)+' ▶'):t.runs?'Beste '+Math.round(t.best*100)+'% · '+t.runs+'×':'Nog niet gemaakt'}</small></button>`}).join('')}</div>${S.tr?'<button class="btn small alt" data-act="tdrop">Lopende toets weggooien</button>':''}`}
-  h+=`<button class="big" style="width:100%;margin-top:18px" data-act="allcards"><span class="em">🃏</span><span><b>Flitskaarten van alle stof</b><span class="d">${LV.all.cards.length} kaarten uit alle levels, altijd open</span></span></button>`;
-  h+=`<h2 class="sect">Mijn dieren</h2><div class="collection">${LEVELS.map(l=>`<span class="${lvState(l.id).passed?'':'off'}" title="${l.aname}">${l.animal}</span>`).join('')}<span class="${S.mix.passes?'':'off'}" title="${MIX.aname}">${MIX.animal}</span></div>
+  if(!mixOpen)h+=`<div class="card">🔒 Haal alle ${TL.length} levels om 4 oefentoetsen met open vragen te ontgrendelen. Je maakt eerst alle vragen en kijkt daarna samen na.</div>`;
+  else{h+=`<p style="color:var(--muted);margin:0 0 6px">Alleen open vragen. Maak eerst alles en kijk daarna samen na.</p><div class="tcards">${[0,1,2,3].map(n=>{const t=TS().toets[n]||{};const prog=TS().tr&&TS().tr.n===n;const blocked=TS().tr&&!prog;return `<button class="tcard ${prog?'prog':''}" data-act="toets" data-n="${n}" ${blocked?'disabled':''}><b>Oefentoets ${n+1}</b><small>${TOETSEN[S.theme][n].length} open vragen</small><small>${prog?(TS().tr.phase==='check'?'Verder met nakijken ▶':'Verder: vraag '+(TS().tr.idx+1)+' ▶'):t.runs?'Beste '+Math.round(t.best*100)+'% · '+t.runs+'×':'Nog niet gemaakt'}</small></button>`}).join('')}</div>${TS().tr?'<button class="btn small alt" data-act="tdrop">Lopende toets weggooien</button>':''}`}
+  h+=`<button class="big" style="width:100%;margin-top:18px" data-act="allcards"><span class="em">🃏</span><span><b>Flitskaarten van alle stof</b><span class="d">${setAll().cards.length} kaarten uit alle levels, altijd open</span></span></button>`;
+  h+=`<h2 class="sect">Mijn dieren</h2><div class="collection">${TL.map(l=>`<span class="${lvState(l.id).passed?'':'off'}" title="${l.aname}">${l.animal}</span>`).join('')}<span class="${TS().mix.passes?'':'off'}" title="${MIX.aname}">${MIX.animal}</span></div>
   <p style="color:var(--muted);font-size:.9rem">Haal een level om het dier te verdienen. Je voortgang wordt in deze browser onthouden.</p>`;
   return h;
 }
@@ -1528,8 +2334,8 @@ function vResult(){
   }else h+=`<div class="card" style="margin:12px 0">Alles in één keer goed! 🎉</div>`;
   h+=`<div class="btns">`;
   if(wrong.length)h+=`<button class="btn" data-act="redo">🔁 Oefen mijn fouten opnieuw</button>`;
-  if(isLv&&r.passed&&LV[r.lvId].num<LEVELS.length)h+=`<button class="btn good" data-act="nextlevel">Volgend level ➜</button>`;
-  if(isLv&&r.passed&&LV[r.lvId].num===LEVELS.length)h+=`<button class="btn good" data-act="home">Naar de Safari-mix 🦉</button>`;
+  if(isLv&&r.passed&&LV[r.lvId].num<TLV(LV[r.lvId].th).length)h+=`<button class="btn good" data-act="nextlevel">Volgend level ➜</button>`;
+  if(isLv&&r.passed&&LV[r.lvId].num===TLV(LV[r.lvId].th).length)h+=`<button class="btn good" data-act="home">Naar de Safari-mix 🦉</button>`;
   if(r.kind==='level')h+=`<button class="btn ${r.passed?'alt':''}" data-act="again" data-id="${r.lvId}">🎲 Nieuwe ronde</button>`;
   if(r.kind==='mix')h+=`<button class="btn alt" data-act="mix">🎲 Nieuwe mix</button>`;
   if(r.kind==='herhaal')h+=`<button class="btn alt" data-act="herhaal">🎲 Nog een herhaalronde</button>`;
@@ -1610,7 +2416,9 @@ document.addEventListener('click',e=>{
     case 'learn':go('learn',{id:V.id});break;
     case 'learnfrom':go('learn',{id});break;
     case 'cards':deck=null;go('cards',{id:V.id});break;
-    case 'allcards':deck=null;go('cards',{id:'all'});break;
+    case 'allcards':setAll();deck=null;go('cards',{id:'all'});break;
+    case 'themes':S.theme=null;save();go('home');break;
+    case 'theme':S.theme=t.dataset.th;save();setAll();go('home');break;
     case 'resetdeck':deck=null;render();break;
     case 'flip':deck.flip=!deck.flip;render();break;
     case 'cardyes':deck.q.shift();deck.flip=false;render();break;
@@ -1621,9 +2429,9 @@ document.addEventListener('click',e=>{
     case 'mix':startRound('mix');break;
     case 'daily':startRound('daily');break;
     case 'redo':startRound('redo',S.last.lvId,S.last.log.filter(x=>!x.ok).map(x=>x.id));break;
-    case 'nextlevel':go('level',{id:LEVELS[LV[S.last.lvId].num].id});break;
-    case 'resume':go('quiz');break;
-    case 'readlearn':speak($('#learntext').innerText);break;
+    case 'nextlevel':go('level',{id:TLV(LV[S.last.lvId].th)[LV[S.last.lvId].num].id});break;
+    case 'resume':if(S.round&&S.round.th)S.theme=S.round.th;save();go('quiz');break;
+    case 'readlearn':{const c=$('#learntext').cloneNode(true);c.querySelectorAll('.illu').forEach(x=>x.remove());speak(c.textContent);break}
     case 'stop':stopSpeak();break;
     case 'say':speakQuestion();break;
     case 'sayexp':speak((cur.q.t==='mc'||cur.q.t==='tf'||cur.q.t==='open'?'Het juiste antwoord is: '+answerText(cur.q)+'. ':'')+cur.q.e);break;
