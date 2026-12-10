@@ -305,6 +305,7 @@ select{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--li
 .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .judge .btn.no{background:var(--bad);box-shadow:0 5px 0 color-mix(in srgb,var(--bad) 60%,#000)}
 @media (max-width:480px){.tcards{grid-template-columns:1fr}}
+.per{margin:10px 0 -4px;font-family:var(--display);color:var(--muted);font-size:1rem}
 .themes{display:grid;gap:12px;margin-bottom:12px}
 .theme{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:#fff;border:3px solid var(--lv);border-radius:22px;padding:16px;box-shadow:0 6px 0 color-mix(in srgb,var(--lv) 55%,#000);font:inherit;color:var(--ink);cursor:pointer}
 .theme:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--lv) 55%,#000)}
@@ -1669,7 +1670,7 @@ LEVELS.forEach(l=>{
 });
 /* ===== Open vragen: herhalen en oefentoetsen ===== */
 const HN=15;
-const THEMAS=[{id:'t12',title:'Thema 1 en 2',sub:'Levenskenmerken, ontwikkeling, organen, cellen en weefsels',emoji:'🌍',color:'#0f766e'},{id:'t4',title:'Thema 4: Stevigheid en beweging',sub:'Skelet, botten, gewrichten, spieren en gezond bewegen',emoji:'🦴',color:'#e8590c'}];
+const THEMAS=[{id:'t12',per:'Periode 1',title:'Thema 1 en 2',sub:'Levenskenmerken, ontwikkeling, organen, cellen en weefsels',emoji:'🌍',color:'#0f766e'},{id:'t4',per:'Periode 2',title:'Thema 4: Stevigheid en beweging',sub:'Skelet, botten, gewrichten, spieren en gezond bewegen',emoji:'🦴',color:'#e8590c'}];
 const TLV=th=>LEVELS.filter(l=>l.th===(th||S.theme));
 const passedLv=()=>TLV().filter(l=>lvState(l.id).passed).map(l=>l.id);
 const herhaalPool=()=>{const p=passedLv();return OPENQ.filter(q=>p.includes(q.lv))};
@@ -2072,7 +2073,7 @@ function render(){
 }
 function topbar(){
   const st=streak();
-  return `<div class="top"><div class="logo"><span style="font-size:2rem">🦁</span><div>Bio-Safari<small>Biologie periode 1</small></div></div>
+  return `<div class="top"><div class="logo"><span style="font-size:2rem">🦁</span><div>Bio-Safari<small>Biologie</small></div></div>
   <div class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip fire" title="Dagen achter elkaar geoefend">🔥 ${st}</span><span class="chip coin" title="Munten">🪙 ${S.xp}</span><button class="icon" data-act="settings" aria-label="Instellingen">⚙️</button></div></div>`;
 }
 function examDays(){const d=Math.ceil((new Date('2026-10-26T00:00:00')-new Date())/86400000);return d}
@@ -2091,12 +2092,13 @@ function vChooser(){
     const name=R.kind==='level'?LV[R.lvId].title:R.kind==='mix'?'Safari-mix':R.kind==='herhaal'?'Herhaal alles':R.kind==='daily'?'Dagelijkse herhaling':'Fouten oefenen';
     h+=`<div class="card resume row"><div class="grow"><b>Verder waar je was</b><div style="color:var(--muted)">${esc(th.title)} · ${esc(name)}, vraag ${Math.min(R.idx+1,R.queue.length)} van ${R.queue.length}</div></div><button class="btn good" data-act="resume">Verder ▶</button></div>`;
   }
-  h+=`<h2 class="sect">Kies je thema</h2><div class="themes">`;
+  h+=`<h2 class="sect">Kies je periode en thema</h2><div class="themes">`;
   THEMAS.forEach(t=>{
+    h+=`<h3 class="per">${t.per}</h3>`;
     const a=TLV(t.id),np=a.filter(l=>lvState(l.id).passed).length,pct=Math.round(100*np/a.length);
     h+=`<button class="theme" style="--lv:${t.color}" data-act="theme" data-th="${t.id}"><span class="em" aria-hidden="true">${t.emoji}</span><span class="grow"><b>${t.title}</b><small>${t.sub}</small><span class="bar lvbar"><i style="width:${pct}%"></i></span><small>${np} van de ${a.length} levels gehaald${np===a.length?' 🏆':''}</small></span><span class="go" aria-hidden="true">▶</span></button>`;
   });
-  h+=`</div><p style="color:var(--muted);font-size:.9rem">Elk thema heeft zijn eigen levels, Safari-mix, herhaling, 4 oefentoetsen en flitskaarten. Je voortgang wordt in deze browser onthouden.</p>`;
+  h+=`</div><p style="color:var(--muted);font-size:.9rem">Elk thema staat los van de andere: je kunt Periode 2 oefenen zonder Periode 1 af te hebben. Elk thema heeft zijn eigen levels, Safari-mix, herhaling, 4 oefentoetsen en flitskaarten. Je voortgang wordt in deze browser onthouden.</p>`;
   return h;
 }
 function vThemeHome(){
